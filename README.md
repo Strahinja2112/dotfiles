@@ -212,7 +212,13 @@ Without it, both say OMARCHY. The big fastfetch logo is Omarchy's own `~/.config
 
 ## Undo
 
-Copy the files from `~/.config/omarchy-dotfiles-backup/<time>/` back into your home folder, then run `hyprctl reload && omarchy restart shell`. To drop a single plugin: `omarchy plugin disable <id>`.
+```bash
+./uninstall.sh
+```
+
+It lists what it will do and asks once. Every file the installer replaced comes back from the first backup in `~/.config/omarchy-dotfiles-backup/`, and everything it added is removed. The dots as they were are kept in a new `...-uninstall` folder there, so you can change your mind. Hello Lock, Theme Studio, Tricky Tiles and Softly stay installed; the script prints the commands to remove them. `./uninstall.sh --list` only shows the plan.
+
+By hand instead: copy the files from `~/.config/omarchy-dotfiles-backup/<time>/` back into your home folder, then run `hyprctl reload && omarchy restart shell`. To drop a single plugin: `omarchy plugin disable <id>`.
 
 ## Notes
 
