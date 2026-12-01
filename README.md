@@ -6,7 +6,7 @@
 A frosted rail that wraps the screen as one surface, a quarter-circle control corner, a search-first menu, recessed windows and a fastfetch dashboard.</p>
 
 <p>
-<a href="https://omarchy.org"><img alt="Omarchy 4.0.6+ and 4.5" src="https://img.shields.io/badge/omarchy-4.0.6%2B%20%7C%204.5-7AA2F7?style=flat-square"></a>
+<a href="https://omarchy.org"><img alt="Omarchy 4.0.6+, 4.5 and 4.6" src="https://img.shields.io/badge/omarchy-4.0.6%2B%20%7C%204.5%20%7C%204.6-7AA2F7?style=flat-square"></a>
 <img alt="Hyprland 0.56+" src="https://img.shields.io/badge/hyprland-0.56%2B-1E2330?style=flat-square">
 <img alt="24 plugins" src="https://img.shields.io/badge/shell%20plugins-24-1E2330?style=flat-square">
 <img alt="Backs up first" src="https://img.shields.io/badge/installer-backs%20up%20first-1E2330?style=flat-square">
@@ -111,7 +111,7 @@ The screenshots use two themes. Their wallpapers come with them.
 
 ## Install
 
-You need a working Omarchy 4 install (4.0.6 or newer; 4.5 supported). The installer adds one system package if it is missing, `qt6-5compat`, which the rail draws its edges with; it asks for your password for that.
+You need a working Omarchy 4 install (4.0.6 or newer; 4.5 and 4.6 supported). The installer adds one system package if it is missing, `qt6-5compat`, which the rail draws its edges with; it asks for your password for that.
 
 ```bash
 git clone https://github.com/denonmaryland/omarchy-dotfiles
@@ -139,6 +139,27 @@ Paste this repository's link into your coding agent (Claude Code, Codex and so o
 4. Tell the user where the backup folder is (the installer prints it) and how to set their name (see "Make it yours").
 
 Don't copy files into `~/.config` by hand or edit `hypr/monitors.lua`. The installer backs up everything it replaces; hand edits skip that.
+
+### Updating to Omarchy 4.6
+
+Already have Pebble and updating Omarchy to 4.6? Pull this repo and re-run
+`./install.sh` (it backs up first), then log out and back in. What changes:
+
+- **The rail keeps working.** 4.6 removed a helper the rail used to redraw
+  itself after a monitor moves; Pebble now carries its own copy, which turns
+  itself off on Hyprland 0.57 (4.6), where it's no longer needed.
+- **Your swipes stay Pebble's.** 4.6 adds default three- and four-finger
+  swipes, which would block Tricky Tiles' three-finger swipes and the Brave
+  four-finger tab swipes. Pebble turns Omarchy's off in `hypr/hyprland.lua`
+  (`omarchy_default_gestures = false`). Delete that line to use Omarchy's
+  swipes instead.
+- **The Super + Space menu** hides 4.6's "Reboot to BIOS" stand-in, which
+  Omarchy only shows while Alt is held.
+- **Your dock settings are kept.** The installer no longer replaces the
+  `dock` part of `~/.config/omarchy/shell.json`, so the dock keeps the setting
+  4.6's update gives it (hidden until the pointer reaches the edge).
+- **Hidden indicators still show** when you hover the clock, though 4.6
+  removed the bar setting they used; Pebble keeps its own.
 
 ### Optional apps
 

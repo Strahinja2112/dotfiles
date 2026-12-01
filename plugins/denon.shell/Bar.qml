@@ -195,7 +195,16 @@ Item {
 
   Component {
     id: pluginBarApiComponent
-    PluginBarApi { }
+    // Omarchy 4.6 dropped the bar's centre-hover reveal from PluginBarApi, so
+    // Pebble carries it under its own names (no clash with 4.5 or 4.6).
+    PluginBarApi {
+      property bool pebbleRevealHeld: false
+      property bool pebbleRevealSuppressed: false
+      property var _pebbleSetRevealSuppressed: null
+      function pebbleSetRevealSuppressed(value) {
+        if (_pebbleSetRevealSuppressed) _pebbleSetRevealSuppressed(!!value)
+      }
+    }
   }
 
   // The replacement bar owns these narrow service proxies. Its Indicators
@@ -225,8 +234,8 @@ Item {
     api.barSize = Qt.binding(function() { return root.barSize })
     api.transparent = Qt.binding(function() { return root.transparent })
     api.foregroundAnimationEnabled = Qt.binding(function() { return root.foregroundAnimationEnabled })
-    api.centerSectionRevealHeld = Qt.binding(function() { return root.centerSectionRevealHeld })
-    api._centerHoverRevealSuppressed = Qt.binding(function() { return root.centerHoverRevealSuppressed })
+    api.pebbleRevealHeld = Qt.binding(function() { return root.centerSectionRevealHeld })
+    api.pebbleRevealSuppressed = Qt.binding(function() { return root.centerHoverRevealSuppressed })
     root.syncPluginBarApiObjects(api)
   }
 
@@ -369,7 +378,7 @@ Item {
           ? root.moduleWidgets(moduleName) : []
       },
       _run: function(command) { root.run(command) },
-      _setCenterHoverRevealSuppressed: function(value) {
+      _pebbleSetRevealSuppressed: function(value) {
         root.centerHoverRevealSuppressed = !!value
       }
     })
@@ -1757,7 +1766,7 @@ Item {
     // ShellReserve holds its width, so drawer geometry is deterministic.
     exclusionMode: root.barHidden || root.shellMode ? ExclusionMode.Ignore : ExclusionMode.Auto
 
-    ScreenMoveRemap {
+    PebbleScreenRemap {
       id: remapGuard
       window: barWindow
     }

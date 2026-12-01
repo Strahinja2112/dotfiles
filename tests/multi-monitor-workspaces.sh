@@ -78,6 +78,8 @@ if [[ -d "$theme_state" ]]; then
   done < <(find "$state/omarchy/current" -type l -print0)
 fi
 
+# The dock is off so only the rails are in the screenshots (Omarchy 4.6 shows
+# it on every empty workspace; 4.5 ignores this setting).
 cat > "$config/omarchy/shell.json" <<'JSON'
 {
   "version": 1,
@@ -91,6 +93,7 @@ cat > "$config/omarchy/shell.json" <<'JSON'
       "right": []
     }
   },
+  "dock": { "visibility": "off" },
   "plugins": []
 }
 JSON

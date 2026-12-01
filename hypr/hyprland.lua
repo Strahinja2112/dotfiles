@@ -10,6 +10,13 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- keeping core window-manager bindings:
 -- omarchy_preinstalled_bindings = false
 
+-- Pebble keeps its own touchpad swipes: Tricky Tiles owns three fingers and
+-- hypr/brave-tabs.lua owns four. Omarchy 4.6 adds default swipes on the same
+-- fingers, and Hyprland refuses a second swipe on the same fingers and
+-- direction, so turn Omarchy's off. (Omarchy 4.5 ignores this line.)
+-- Delete it to use Omarchy's swipes instead of Pebble's.
+omarchy_default_gestures = false
+
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
 

@@ -128,6 +128,26 @@ done
 # The bar layout goes last: it names the plugins above. Anything that failed
 # to install is left out, and the stock lock screen stays on without Hello Lock.
 place "$here/omarchy/shell.json" "$config/omarchy/shell.json"
+# Pebble doesn't style the dock, so keep the user's own dock settings. Omarchy
+# 4.6 saves there when the dock shows (its update hides it until the pointer
+# reaches the edge); without them 4.6 shows the dock on every empty workspace.
+old_shell="$backup/${config#"$HOME"/}/omarchy/shell.json"
+if [[ -f "$old_shell" ]]; then
+  python3 - "$config/omarchy/shell.json" "$old_shell" <<'PY' || echo "Couldn't keep your dock settings; set them again from the dock's right-click menu." >&2
+import json, sys
+path, old_path = sys.argv[1], sys.argv[2]
+try:
+    old = json.load(open(old_path))
+except (OSError, ValueError):
+    sys.exit(0)
+if isinstance(old, dict) and isinstance(old.get("dock"), dict):
+    d = json.load(open(path))
+    d["dock"] = old["dock"]
+    with open(path, "w") as f:
+        json.dump(d, f, indent=2)
+        f.write("\n")
+PY
+fi
 if (( ${#missing[@]} )); then
   python3 - "$config/omarchy/shell.json" "${missing[@]}" <<'PY'
 import json, sys

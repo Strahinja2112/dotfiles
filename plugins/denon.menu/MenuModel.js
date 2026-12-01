@@ -40,7 +40,12 @@ function normalizeItem(id, raw) {
     checked: value.checked || "",
     // Omarchy 4.5: shell condition; when it succeeds the row stays listed but
     // goes dim, takes a ✓ and can no longer be selected.
-    disabled: value.disabled || ""
+    disabled: value.disabled || "",
+    // Omarchy 4.6: `alt` names another action that stands in for this row
+    // while Alt is held (Reboot -> Reboot to BIOS). Pebble's menu has no Alt
+    // swap, so the stand-in stays out of the list instead of showing as a
+    // row of its own.
+    alt: value.alt || ""
   }
 }
 
@@ -207,6 +212,10 @@ function mergeMenuSources(defaultItems, userItems) {
     nextOrder.unshift("root")
   }
   for (var k3 = 0; k3 < nextOrder.length; k3++) nextItems[nextOrder[k3]].order = k3
+  for (var k4 = 0; k4 < nextOrder.length; k4++) {
+    var altTarget = nextItems[nextOrder[k4]].alt
+    if (altTarget && nextItems[altTarget] && altTarget !== nextOrder[k4]) nextItems[altTarget].altOf = nextOrder[k4]
+  }
 
   return {
     items: nextItems,
@@ -366,13 +375,14 @@ function childCount(items, itemOrder, id) {
   var order = Array.isArray(itemOrder) ? itemOrder : []
   for (var i = 0; i < order.length; i++) {
     var entry = item(items, order[i])
-    if (entry && entry.parent === id) count += 1
+    if (entry && entry.parent === id && !entry.altOf) count += 1
   }
   return count
 }
 
 function isVisible(items, itemOrder, whenResults, entry, depth) {
   if (!entry) return false
+  if (entry.altOf) return false
   if (entry.when && whenResults && whenResults[entry.id] === false) return false
   if (entry.kind !== "menu" && entry.kind !== "link") return true
   if (entry.provider) return true

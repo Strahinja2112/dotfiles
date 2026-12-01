@@ -15,7 +15,7 @@ BarWidget {
   property bool indicatorAreaHovered: false
   property bool indicatorItemHovered: false
   readonly property bool alwaysShowIndicators: setting("alwaysShow", false) === true
-  readonly property bool revealInactiveIndicators: alwaysShowIndicators || indicatorAreaHovered || indicatorItemHovered || (bar && bar.centerSectionRevealHeld === true && bar.centerHoverRevealSuppressed !== true)
+  readonly property bool revealInactiveIndicators: alwaysShowIndicators || indicatorAreaHovered || indicatorItemHovered || (bar && (bar.pebbleRevealHeld === true || bar.centerSectionRevealHeld === true) && bar.pebbleRevealSuppressed !== true && bar.centerHoverRevealSuppressed !== true)
 
   signal refreshRequested()
 
