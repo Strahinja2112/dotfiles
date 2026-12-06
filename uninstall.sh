@@ -32,7 +32,7 @@ for dir in "$here"/local/share/*/; do targets+=("$HOME/.local/share/$(basename "
 for bin in "$here"/local/bin/*; do targets+=("$HOME/.local/bin/$(basename "$bin")"); done
 for file in "$here"/hypr/*.lua; do targets+=("$config/hypr/$(basename "$file")"); done
 targets+=("$config/fastfetch/config.jsonc" "$config/fastfetch/dashboard.py" "$config/foot/foot.ini"
-  "$config/omarchy/shell.json")
+  "$config/omarchy/glass.json" "$config/omarchy/recess.json" "$config/omarchy/shell.json")
 
 # Install backups, oldest first (by when each was written; nothing touches one later).
 # Skip our own.
@@ -109,8 +109,7 @@ cat <<EOF
 
 Done. The dots as they were a moment ago are in:
   $keep
-To also remove the four plugins it added:
-  omarchy plugin remove hello-lock
+To also remove the three plugins it added:
   omarchy plugin remove io.github.denonmaryland.theme-studio
   omarchy plugin remove io.github.denonmaryland.tricky-tiles
   omarchy plugin remove io.github.denonmaryland.softly

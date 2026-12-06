@@ -36,7 +36,7 @@ done
 chmod +x "$sandbox/bin/"*
 
 run() { env -i HOME="$home" PATH="$sandbox/bin:/usr/bin:/bin" bash "$@"; }
-# Everything in the fake home except logs, backups and the four separate plugins.
+# Everything in the fake home except logs, backups and the separate plugins.
 tree() {
   (cd "$home" && find . \( -path ./.config/omarchy-dotfiles-backup -o -name '*.log' \
       -o -path './.config/omarchy/plugins/hello-lock' -o -path './.config/omarchy/plugins/io.github.*' \) -prune \
@@ -64,17 +64,17 @@ seed; start="$(tree)"
 run "$repo/install.sh" --yes >/dev/null
 [[ "$(tree)" != "$start" ]] && ok "install changed the home" || bad "install changed the home"
 [[ -d "$home/.config/omarchy/plugins/denon.shell" ]] && ok "install put the plugins in" || bad "install put the plugins in"
-plan="$(run "$repo/uninstall.sh" --list)"; after_list="$(tree)"
+before_list="$(tree)"; plan="$(run "$repo/uninstall.sh" --list)"
 grep -q "hypr/hyprland.lua" <<<"$plan" && ok "--list shows the plan" || bad "--list shows the plan" "$plan"
+same "--list changed nothing" "$before_list" "$(tree)"
 run "$repo/install.sh" --yes >/dev/null; twice="$(tree)"
-same "--list changed nothing" "$after_list" "$twice"
 out="$(printf 'n\n' | run "$repo/uninstall.sh")"
 same "answering no changes nothing" "$twice" "$(tree)"
 grep -q "Nothing changed." <<<"$out" && ok "...and says so" || bad "...and says so" "$out"
 run "$repo/uninstall.sh" --yes >/dev/null
 same "after two installs, uninstall brings back the first home exactly" "$start" "$(tree)"
 grep -q "my monitors" "$home/.config/hypr/monitors.lua" && ok "monitors.lua untouched" || bad "monitors.lua untouched"
-[[ -f "$home/.config/omarchy/plugins/hello-lock/manifest.json" ]] && ok "separate plugins are left installed" || bad "separate plugins are left installed"
+[[ -f "$home/.config/omarchy/plugins/io.github.denonmaryland.theme-studio/manifest.json" ]] && ok "separate plugins are left installed" || bad "separate plugins are left installed"
 ls -d "$home"/.config/omarchy-dotfiles-backup/*-uninstall >/dev/null 2>&1 && ok "the removed dots were kept in an -uninstall backup" || bad "the removed dots were kept in an -uninstall backup"
 [[ -f "$(ls -d "$home"/.config/omarchy-dotfiles-backup/*-uninstall)/.config/omarchy/plugins/denon.shell/manifest.json" ]] && ok "...with the plugins in it" || bad "...with the plugins in it"
 out="$(run "$repo/uninstall.sh" --yes)"

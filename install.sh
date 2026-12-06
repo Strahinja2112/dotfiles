@@ -23,7 +23,6 @@ fi
 
 # Plugins installed from their own repos: "<git url> <plugin id>".
 external=(
-  "https://github.com/denonmaryland/hello-lock hello-lock"
   "https://github.com/denonmaryland/omarchy-theme-studio io.github.denonmaryland.theme-studio"
   "https://github.com/denonmaryland/omarchy-tricky-tiles io.github.denonmaryland.tricky-tiles"
   "https://github.com/denonmaryland/omarchy-softly io.github.denonmaryland.softly"
@@ -37,7 +36,7 @@ This will install into your home folder:
   - Hyprland look and keys -> ~/.config/hypr/ (monitors.lua is left alone)
   - fastfetch and foot     -> ~/.config/fastfetch/, ~/.config/foot/
   - helper scripts         -> ~/.local/share/, ~/.local/bin/
-  - Hello Lock, Theme Studio, Tricky Tiles and Softly from their own GitHub repos
+  - Theme Studio, Tricky Tiles and Softly from their own GitHub repos
   - one system package if missing: qt6-5compat (asks for your password)
 
 Anything it replaces is backed up to a new folder in ~/.config/omarchy-dotfiles-backup/.
@@ -108,7 +107,7 @@ if [[ ! -e "$config/hypr/touchpad-control.lua" ]] &&
     echo "  touchpad controls not set up (you can still use the defaults)"
 fi
 
-echo "Adding Hello Lock, Theme Studio, Tricky Tiles and Softly..."
+echo "Adding Theme Studio, Tricky Tiles and Softly..."
 missing=()
 for entry in "${external[@]}"; do
   read -r repo id <<<"$entry"
@@ -126,8 +125,10 @@ for entry in "${external[@]}"; do
 done
 
 # The bar layout goes last: it names the plugins above. Anything that failed
-# to install is left out, and the stock lock screen stays on without Hello Lock.
-place "$here/omarchy/shell.json" "$config/omarchy/shell.json"
+# to install is left out.
+for file in glass.json recess.json shell.json; do
+  place "$here/omarchy/$file" "$config/omarchy/$file"
+done
 # Pebble doesn't style the dock, so keep the user's own dock settings. Omarchy
 # 4.6 saves there when the dock shows (its update hides it until the pointer
 # reaches the edge); without them 4.6 shows the dock on every empty workspace.
@@ -142,10 +143,11 @@ except (OSError, ValueError):
     sys.exit(0)
 if isinstance(old, dict) and isinstance(old.get("dock"), dict):
     d = json.load(open(path))
-    d["dock"] = old["dock"]
-    with open(path, "w") as f:
-        json.dump(d, f, indent=2)
-        f.write("\n")
+    if d.get("dock") != old["dock"]:
+        d["dock"] = old["dock"]
+        with open(path, "w") as f:
+            json.dump(d, f, indent=2, ensure_ascii=False)
+            f.write("\n")
 PY
 fi
 if (( ${#missing[@]} )); then
@@ -156,8 +158,6 @@ d = json.load(open(path))
 d["plugins"] = [p for p in d.get("plugins", []) if p.get("id") not in missing]
 for side, items in d.get("bar", {}).get("layout", {}).items():
     d["bar"]["layout"][side] = [w for w in items if w.get("id") not in missing]
-if "hello-lock" in missing:
-    d["disabledPlugins"] = [p for p in d.get("disabledPlugins", []) if p != "omarchy.lock"]
 json.dump(d, open(path, "w"), indent=2)
 PY
 fi

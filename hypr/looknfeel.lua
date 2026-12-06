@@ -18,14 +18,14 @@ hl.config({
     follow_min_visible = 1.0,
   },
   general = {
-    layout = "scrolling",
-    gaps_in = 8,
-    gaps_out = 16,
-    border_size = 1,
+    layout = "tiling",
+    gaps_in = 2,
+    gaps_out = 5,
+    border_size = 0,
   },
   -- The Omarchy shell also uses this radius for its panels and controls.
   decoration = {
-    rounding = 14,
+    rounding = 5,
     rounding_power = 2.0,
     blur = {
       enabled = true,
@@ -36,17 +36,8 @@ hl.config({
       contrast = 1.0,
       brightness = 1.0,
     },
-    shadow = {
-      enabled = true,
-      range = 20,
-      render_power = 3,
-      color = "rgba(00000033)",
-    },
   },
   group = {
-    groupbar = {
-      gradient_rounding = 10,
-    },
   },
 })
 

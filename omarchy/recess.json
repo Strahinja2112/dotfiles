@@ -1,0 +1,42 @@
+{
+  "enabled": false,
+  "style": "recessed",
+  "styles": {
+    "recessed": {
+      "light": {
+        "win_depth": 0.45,
+        "win_soft": 10,
+        "win_light": 0.3,
+        "win_lip": 0.5,
+        "look": "carved",
+        "intensity": 50
+      },
+      "dark": {
+        "win_depth": 0.7,
+        "win_soft": 12,
+        "win_light": 0.3,
+        "win_lip": 0.5,
+        "look": "carved",
+        "intensity": 50
+      }
+    },
+    "raised": {
+      "light": {
+        "win_depth": 0.55,
+        "win_soft": 16,
+        "win_light": 0.4,
+        "win_lip": 0.7,
+        "look": "pebble",
+        "intensity": 50
+      },
+      "dark": {
+        "win_depth": 0.7,
+        "win_soft": 16,
+        "win_light": 0.4,
+        "win_lip": 0.65,
+        "look": "pebble",
+        "intensity": 50
+      }
+    }
+  }
+}

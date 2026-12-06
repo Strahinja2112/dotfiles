@@ -8,7 +8,7 @@
           "id": "omarchy.keyboard-layout"
         },
         {
-          "format": "ddd, MMM d  \u00b7  h:mm AP",
+          "format": "ddd, MMM d  ·  h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "denon.clock",
           "verticalFormat": "h\nmm\nAP"
@@ -101,7 +101,6 @@
     "denon.battery",
     "denon.notifications",
     "denon.menu",
-    "hello-lock",
     "denon.osd",
     "denon.polkit"
   ],
@@ -109,7 +108,6 @@
     "omarchy.battery",
     "omarchy.notifications",
     "omarchy.menu",
-    "omarchy.lock",
     "omarchy.osd",
     "omarchy.polkit"
   ],
@@ -128,9 +126,6 @@
       "id": "denon.notifications"
     },
     {
-      "id": "hello-lock"
-    },
-    {
       "id": "denon.osd"
     },
     {
@@ -140,5 +135,19 @@
       "id": "denon.menu"
     }
   ],
-  "version": 1
+  "version": 1,
+  "dock": {
+    "background": "auto",
+    "pinned": [
+      "folio",
+      "omarchy-browser",
+      "omarchy-terminal",
+      "omarchy-agent",
+      "omacalc",
+      "omawrite",
+      "cliamp",
+      "Game Vibes"
+    ],
+    "position": "bottom"
+  }
 }

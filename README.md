@@ -3,7 +3,7 @@
 <img src="docs/wordmark.svg" alt="My Omarchy Dotfiles" width="700">
 
 <p><strong>My whole Omarchy desktop, ready to install.</strong><br>
-A frosted rail that wraps the screen as one surface, a quarter-circle control corner, a search-first menu, recessed windows and a fastfetch dashboard.</p>
+A frosted left sidebar, a quarter-circle control corner, a search-first menu, recessed windows and a fastfetch dashboard.</p>
 
 <p>
 <a href="https://omarchy.org"><img alt="Omarchy 4.0.6+, 4.5 and 4.6" src="https://img.shields.io/badge/omarchy-4.0.6%2B%20%7C%204.5%20%7C%204.6-7AA2F7?style=flat-square"></a>
@@ -21,7 +21,7 @@ A frosted rail that wraps the screen as one surface, a quarter-circle control co
 
 <table align="center">
 <tr>
-<td align="center" width="33%"><h3>One surface</h3>Pebble Shell: the left rail and the screen frame are one frosted piece. Drawers and the menu grow out of it instead of floating on top.</td>
+<td align="center" width="33%"><h3>One surface</h3>Pebble Shell places the widgets in a frosted sidebar on the left.</td>
 <td align="center" width="33%"><h3>Everything close</h3>A quarter-circle corner for brightness, volume, mic and toggles, a search-first menu on Super + Space, and drawers for Wi-Fi, sound, power and more.</td>
 <td align="center" width="33%"><h3>Tuned look</h3>Glass and Depth sliders for blur and recessed windows, macOS-style motion, and a theme picker that re-themes everything in one click.</td>
 </tr>
@@ -52,7 +52,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 
 <table>
 <tr>
-<td width="50%" valign="top"><strong>Pebble Shell.</strong><br>The bar is a rail down the left edge that joins the screen frame, blurred as one surface so there's no seam. Workspaces, clock, weather and tray live in it.</td>
+<td width="50%" valign="top"><strong>Pebble Shell.</strong><br>The bar is a frosted sidebar down the left edge. Workspaces, clock, weather and tray live in it.</td>
 <td width="50%" valign="top"><strong>Control corner.</strong><br>A quarter-circle drawer out of the rail's bottom corner: brightness, volume and mic as arcs, quick toggles, battery and power profile.</td>
 </tr>
 <tr>
@@ -71,7 +71,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 
 | Plugin | What it does |
 |---|---|
-| `denon.shell` | Pebble Shell: the left rail and screen frame as one frosted surface. This is the bar. |
+| `denon.shell` | Pebble Shell: the frosted left sidebar. This is the bar. |
 | `denon.bar` | Shared drawer and motion code the other panels use (also works as a floating pill bar on its own). |
 | `denon.corner` | Quarter-circle drawer out of the rail's bottom corner: brightness, volume, mic, toggles, battery. |
 | `denon.menu` | Search-first desktop menu (Super + Space). |
@@ -91,7 +91,6 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 
 **Installed from their own repos** by `install.sh`:
 
-- [Hello Lock](https://github.com/denonmaryland/hello-lock): the lock screen.
 - [Theme Studio](https://github.com/denonmaryland/omarchy-theme-studio): the theme and wallpaper picker.
 - [Tricky Tiles](https://github.com/denonmaryland/omarchy-tricky-tiles): smoother window and workspace motion with trackpad swipes.
 - [Softly](https://github.com/denonmaryland/omarchy-softly): tap a key, speak, tap again. Local Whisper dictation through [Voxtype](https://voxtype.io).
@@ -114,7 +113,7 @@ The screenshots use two themes. Their wallpapers come with them.
 You need a working Omarchy 4 install (4.0.6 or newer; 4.5 and 4.6 supported). The installer adds one system package if it is missing, `qt6-5compat`, which the rail draws its edges with; it asks for your password for that.
 
 ```bash
-git clone https://github.com/denonmaryland/omarchy-dotfiles
+git clone https://github.com/strahinja2112/omarchy-dotfiles
 cd omarchy-dotfiles
 ./install.sh
 ```
@@ -122,6 +121,21 @@ cd omarchy-dotfiles
 The script lists what it will change and asks once. Everything it replaces is copied to `~/.config/omarchy-dotfiles-backup/<time>/` first. It never touches `hypr/monitors.lua`.
 
 Then log out and back in, or run `hyprctl reload && omarchy restart shell`.
+
+To match the look on the original PC, select Solitude and the included forest wallpaper
+by Haseeb Jamil. Copy the wallpaper to your theme folder so it stays available to the
+background switcher.
+
+```bash
+omarchy theme set solitude
+mkdir -p ~/.config/omarchy/backgrounds/solitude
+cp wallpapers/haseeb-jamil-J2jtcRbiL-4-unsplash.jpg ~/.config/omarchy/backgrounds/solitude/
+omarchy theme bg set ~/.config/omarchy/backgrounds/solitude/haseeb-jamil-J2jtcRbiL-4-unsplash.jpg
+```
+
+Foot uses Adwaita Mono. Install the `adwaita-fonts` package if the font is missing.
+The dock preset applies when the machine has no saved dock settings. The installer
+keeps any dock settings already saved on the destination machine.
 
 ### Installing with an AI agent
 
@@ -131,11 +145,11 @@ Paste this repository's link into your coding agent (Claude Code, Codex and so o
 2. Clone the repo and run the installer without the prompt:
 
    ```bash
-   git clone https://github.com/denonmaryland/omarchy-dotfiles ~/omarchy-dotfiles
+   git clone https://github.com/strahinja2112/omarchy-dotfiles ~/omarchy-dotfiles
    ~/omarchy-dotfiles/install.sh --yes
    ```
 
-3. Check that `omarchy plugin list --json` shows `denon.shell` and `hello-lock` enabled, and pass on any "could not add" lines the installer printed.
+3. Check that `omarchy plugin list --json` shows `denon.shell` enabled, and pass on any "could not add" lines the installer printed.
 4. Tell the user where the backup folder is (the installer prints it) and how to set their name (see "Make it yours").
 
 Don't copy files into `~/.config` by hand or edit `hypr/monitors.lua`. The installer backs up everything it replaces; hand edits skip that.

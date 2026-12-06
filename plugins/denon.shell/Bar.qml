@@ -6,7 +6,6 @@ import QtQuick
 import QtQuick.Effects
 import Qt5Compat.GraphicalEffects
 import QtQuick.Layouts
-import QtQuick.Shapes
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -670,43 +669,14 @@ Item {
   readonly property int floatingSideGap: 16
 
   // ── Pebble Shell ─────────────────────────────────────────────────────
-  // A vertical bar becomes a flush rail that continues as a thin frame
-  // around the whole screen. The rail window only hosts widgets; the frame
-  // window draws rail + frame as ONE shape, so there is no seam and one
-  // translucent fill (no double alpha where pieces meet).
   readonly property bool shellMode: vertical
   readonly property int railWidth: 44
-  readonly property int frameThickness: 10
-  // Concentric corners: the frame's inner radius = window rounding + gaps_out,
-  // read live from Hyprland so the shell follows looknfeel.lua.
-  property int hyprRounding: 14
-  property int hyprGapsOut: 16
-  readonly property int innerRadius: hyprRounding + hyprGapsOut
+  readonly property int railPadding: 10
+  readonly property int frameThickness: 0
   readonly property int crossSize: shellMode ? railWidth : barSize
   // Glassy (4.5 background) drops to the plain frost tint, which stays above
   // the frosted rules' ignore_alpha (0.4) so the rail keeps its blur.
   readonly property color shellSurface: transparent ? "transparent" : glassy ? frostedBackground : pebble ? pebbleBackground : recessedBackground
-
-  Process {
-    id: hyprLookProbe
-    running: true
-    command: ["sh", "-c", "hyprctl -j getoption decoration:rounding; hyprctl -j getoption general:gaps_out"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        var parts = String(text).split(/\n(?=\{)/)
-        try { root.hyprRounding = Math.max(0, Number(JSON.parse(parts[0]).int) || 0) } catch (e) {}
-        try {
-          var g = JSON.parse(parts[1])
-          var v = g.custom !== undefined ? String(g.custom).trim().split(/\s+/)[0] : g.int
-          root.hyprGapsOut = Math.max(0, Number(v) || 0)
-        } catch (e) {}
-      }
-    }
-  }
-  Connections {
-    target: Hyprland
-    function onRawEvent(event) { if (event.name === "configreloaded") hyprLookProbe.running = true }
-  }
 
   function normalizePosition(value) {
     return BarModel.normalizePosition(value)
@@ -1418,39 +1388,10 @@ Item {
     model: root.shellMode ? Quickshell.screens : []
 
     delegate: Component {
-      ShellFrame {
-        required property var modelData
-        screen: modelData
-      }
-    }
-  }
-
-  // Bottom-edge hover: resting the pointer on the middle of the bottom frame
-  // pops the menu out of it (Omacale's launcher trigger). A click opens
-  // it at once. Summoned with hover:true so the menu tucks itself away again
-  // when the pointer leaves, unless you start typing or click in it.
-  Variants {
-    model: root.shellMode ? Quickshell.screens : []
-
-    delegate: Component {
-      MenuEdge {
-        required property var modelData
-        screen: modelData
-      }
-    }
-  }
-
-  Variants {
-    model: root.shellMode ? Quickshell.screens : []
-
-    delegate: Component {
       Item {
         id: reserveSet
         required property var modelData
         ShellReserve { screen: reserveSet.modelData; edge: root.position === "right" ? "right" : "left"; size: root.railWidth }
-        ShellReserve { screen: reserveSet.modelData; edge: "top" }
-        ShellReserve { screen: reserveSet.modelData; edge: root.position === "left" ? "right" : "left" }
-        ShellReserve { screen: reserveSet.modelData; edge: "bottom" }
       }
     }
   }
@@ -1635,47 +1576,9 @@ Item {
     }
   }
 
-  // Reserves the frame's thickness on one edge so windows stay inside it.
-  component MenuEdge: PanelWindow {
-    id: edgeWindow
-    readonly property real holeX: root.position !== "right" ? root.railWidth : root.frameThickness
-    readonly property real holeW: Math.max(0, (screen ? screen.width : 0) - root.railWidth - root.frameThickness)
-    readonly property int stripWidth: Math.min(Style.space(520), Math.round(holeW * 0.5))
-    visible: !root.barHidden
-    color: "transparent"
-    surfaceFormat.opaque: false
-    exclusionMode: ExclusionMode.Ignore
-    exclusiveZone: 0
-    anchors { bottom: true; left: true }
-    margins.left: Math.round(holeX + (holeW - stripWidth) / 2)
-    implicitWidth: stripWidth
-    implicitHeight: root.frameThickness
-    WlrLayershell.namespace: "denon-menu-edge"
-    WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-    function summon(hover) {
-      Quickshell.execDetached(["omarchy-shell", "shell", "summon", "omarchy.menu", JSON.stringify({ menu: "root", hover: hover })])
-    }
-
-    MouseArea {
-      id: edgeArea
-      anchors.fill: parent
-      hoverEnabled: true
-      acceptedButtons: Qt.LeftButton
-      onContainsMouseChanged: containsMouse && !pressed ? edgeTimer.restart() : edgeTimer.stop()
-      onClicked: { edgeTimer.stop(); edgeWindow.summon(false) }
-    }
-    Timer {
-      id: edgeTimer
-      interval: 160
-      onTriggered: if (edgeArea.containsMouse && !edgeArea.pressed) edgeWindow.summon(true)
-    }
-  }
-
   component ShellReserve: PanelWindow {
-    property string edge: "top"
-    property int size: root.frameThickness
+    required property string edge
+    required property int size
     color: "transparent"
     surfaceFormat.opaque: false
     mask: Region {}
@@ -1691,66 +1594,6 @@ Item {
     implicitHeight: (edge === "top" || edge === "bottom") ? size : 0
     WlrLayershell.namespace: "denon-shell-reserve"
     WlrLayershell.layer: WlrLayer.Bottom
-  }
-
-  // The rail and the frame as one surface: the screen minus a rounded hole.
-  // Click-through (empty mask); the rail's widgets live in the bar window.
-  component ShellFrame: PanelWindow {
-    id: frameWindow
-    visible: !root.barHidden
-    color: "transparent"
-    surfaceFormat.opaque: false
-    exclusionMode: ExclusionMode.Ignore
-    mask: Region {}
-    anchors { top: true; bottom: true; left: true; right: true }
-    WlrLayershell.namespace: "denon-shell"
-    // Top, like the bar: windows (and their slide animations) pass *behind*
-    // the shell; fullscreen windows still cover it.
-    WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-    readonly property bool railLeft: root.position !== "right"
-    readonly property real holeX: railLeft ? root.railWidth : root.frameThickness
-    readonly property real holeY: root.frameThickness
-    readonly property real holeW: Math.max(0, width - root.railWidth - root.frameThickness)
-    readonly property real holeH: Math.max(0, height - 2 * root.frameThickness)
-    readonly property real holeR: Math.min(root.innerRadius, holeW / 2, holeH / 2)
-
-    Shape {
-      anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-      ShapePath {
-        fillColor: root.shellSurface
-        strokeWidth: -1
-        strokeColor: "transparent"
-        fillRule: ShapePath.OddEvenFill
-        Behavior on fillColor { ColorAnimation { duration: 260; easing.type: Easing.OutCubic } }
-        // The rail strip is painted by the rail window itself (same layer, so
-        // the two must not overlap or the rail's widgets could end up under
-        // the frame). They meet edge to edge on whole pixels: no seam.
-        PathRectangle { x: frameWindow.railLeft ? root.railWidth : 0; y: 0; width: frameWindow.width - root.railWidth; height: frameWindow.height }
-        PathRectangle {
-          x: frameWindow.holeX; y: frameWindow.holeY
-          width: frameWindow.holeW; height: frameWindow.holeH
-          radius: frameWindow.holeR
-        }
-      }
-    }
-
-
-    // The hole's lip, lit from above like the pills: the underside of the
-    // top frame is shaded, the top of the bottom frame catches the light.
-    RimRing {
-      visible: !root.transparent
-      x: frameWindow.holeX; y: frameWindow.holeY
-      width: frameWindow.holeW; height: frameWindow.holeH
-      radius: frameWindow.holeR
-      c0: root.pebble ? root.pebbleEdge : root.recessShadow
-      c1: root.pebble ? Qt.rgba(0, 0, 0, root.pebbleEdge.a * 0.4) : Qt.rgba(0, 0, 0, root.recessShadow.a * 0.4)
-      c2: "transparent"
-      c3: root.pebble ? Qt.rgba(1, 1, 1, root.pebbleRim.a * 0.35) : Qt.rgba(root.recessLip.r, root.recessLip.g, root.recessLip.b, root.recessLip.a * 0.35)
-      c4: root.pebble ? root.pebbleRim : root.recessLip
-    }
   }
 
   component BarPanel: PanelWindow {
@@ -1797,8 +1640,6 @@ Item {
       visible: root.vertical && !root.shellMode
     }
 
-    // Pebble Shell: the rail's own strip of the shell surface (the frame
-    // window paints the rest), lit from the screen edge by a faint sheen.
     Rectangle {
       visible: root.shellMode
       anchors.fill: parent
@@ -1819,8 +1660,8 @@ Item {
       anchors.fill: parent
       anchors.leftMargin: 0
       anchors.rightMargin: 0
-      anchors.topMargin: root.shellMode ? root.frameThickness : root.vertical ? 6 : 0
-      anchors.bottomMargin: root.shellMode ? root.frameThickness : root.vertical ? 6 : 0
+      anchors.topMargin: root.shellMode ? root.railPadding : root.vertical ? 6 : 0
+      anchors.bottomMargin: root.shellMode ? root.railPadding : root.vertical ? 6 : 0
       sourceComponent: root.vertical ? verticalBar : horizontalBar
 
       // A child of the loader, not a sibling of the sections: an ancestor stays

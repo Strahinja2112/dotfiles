@@ -49,7 +49,7 @@ check "...and kept again on a re-run" '[[ $(jq -r .dock.visibility "$shell_json"
 echo "a home without dock settings"
 seed '{"bar": {"id": "omarchy.bar"}}'
 run "$repo/install.sh" --yes >/dev/null
-check "no dock section is added" '[[ $(jq -r "has(\"dock\")" "$shell_json") == false ]]'
+check "the repo dock settings are used" '[[ $(jq -c .dock "$shell_json") == "$(jq -c .dock "$repo/omarchy/shell.json")" ]]'
 
 echo "a home with no shell.json, and one that isn't JSON"
 seed
