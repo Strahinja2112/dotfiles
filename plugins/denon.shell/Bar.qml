@@ -1810,7 +1810,7 @@ Item {
 
         LeftModules {
           anchors.top: parent.top
-          anchors.topMargin: Style.space(8)
+          anchors.topMargin: Style.space(2)
           anchors.horizontalCenter: parent.horizontalCenter
         }
 
