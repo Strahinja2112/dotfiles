@@ -213,7 +213,8 @@ BarWidget {
 
           TextMetrics {
             id: digitMetrics
-            font: numeral.font
+            font.family: numeral.font.family
+            font.pixelSize: numeral.font.pixelSize * numeral.metricsScale
             text: numeral.text
           }
           FontMetrics {
@@ -222,7 +223,13 @@ BarWidget {
           }
           Text {
             id: numeral
-            readonly property rect ink: digitMetrics.tightBoundingRect
+            // Measure the outline at a larger size to avoid whole-pixel rounding.
+            readonly property int metricsScale: 100
+            readonly property rect ink: Qt.rect(
+              digitMetrics.tightBoundingRect.x / metricsScale,
+              digitMetrics.tightBoundingRect.y / metricsScale,
+              digitMetrics.tightBoundingRect.width / metricsScale,
+              digitMetrics.tightBoundingRect.height / metricsScale)
             text: workspaceButton.text
             textFormat: Text.PlainText
             font.family: workspaceButton.fontFamily
