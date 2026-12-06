@@ -4,7 +4,7 @@
 # Starts a nested Hyprland in a throwaway HOME, opens a virtual second monitor
 # (a headless output), runs only the Pebble bar and denon.workspaces in it, and
 # captures screenshots of both monitors. It checks Hyprland's workspace per
-# monitor, then finds the widget's active chip in each screenshot and checks
+# monitor, then finds the widget's active underline in each screenshot and checks
 # that every bar marks its own monitor's workspace. The real Omarchy shell,
 # config and state are never touched.
 #
@@ -58,25 +58,13 @@ for plugin in denon.shell denon.bar denon.workspaces; do
   cp -a "$repo/plugins/$plugin" "$config/omarchy/plugins/"
 done
 
-# Keep the test bar looking like the real one when the theme state is available.
-# Copy it rather than link it, so nothing in the test session can write to the
-# real theme state.
-theme_state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current"
-if [[ -d "$theme_state" ]]; then
-  cp -a "$theme_state" "$state/omarchy/current"
-  # Links such as current/background are absolute and point back into the real
-  # state; point them at the copy instead.
-  theme_real="$(cd "$theme_state" && pwd -P)"
-  while IFS= read -r -d '' link; do
-    target="$(readlink "$link")"
-    for prefix in "$theme_state" "$theme_real"; do
-      if [[ "$target" == "$prefix"/* ]]; then
-        ln -sfn "$state/omarchy/current/${target#"$prefix"/}" "$link"
-        break
-      fi
-    done
-  done < <(find "$state/omarchy/current" -type l -print0)
-fi
+# Give the underline a distinct color so it can be located in screenshots.
+mkdir -p "$state/omarchy/current/theme"
+cat > "$state/omarchy/current/theme/colors.toml" <<'TOML'
+background = "#101418"
+foreground = "#ffffff"
+accent = "#ff00ab"
+TOML
 
 # The dock is off so only the rails are in the screenshots (Omarchy 4.6 shows
 # it on every empty workspace; 4.5 ignores this setting).
@@ -194,31 +182,18 @@ rail_px() {
   awk -v w="$width" -v s="$(scale_of "$screen")" 'BEGIN { printf "%d", w * s + 0.5 }'
 }
 
-# The active chip is the one solid, opaque shape on the rail: the track and the
-# bar are translucent over the wallpaper and the empty workspaces are small
-# dots, so the chip's fill is by far the most common exact colour in the strip.
-# Prints "colour count centre-y height" for the chip in a screenshot.
-chip_in() {
-  local file="$1" width="$2" top colour count box
-  top="$(magick "$file" -crop "${width}x100000+0+0" +repage -format %c histogram:info:- |
-    sort -rn | awk 'NR == 1')"
-  count="$(awk -F: '{ gsub(/ /, "", $1); print $1 }' <<<"$top")"
-  colour="$(grep -o -m1 '#[0-9A-Fa-f]\{6\}' <<<"$top" || true)"
-  [[ -n "$colour" && -n "$count" ]] || { echo "none 0 0 0"; return; }
+# Measure the bounding box of the underline's accent color in the rail.
+# Prints the vertical center in device pixels after checking its dimensions.
+underline_y() {
+  local file="$1" width="$2" scale="$3" box
   box="$(magick "$file" -crop "${width}x100000+0+0" +repage \
-    -fill black +opaque "$colour" -fill white -opaque "$colour" -trim -format '%h %Y' info:)"
-  awk -v c="$colour" -v n="$count" -v b="$box" \
-    'BEGIN { split(b, f, " "); sub(/^\+/, "", f[2]); printf "%s %d %.1f %d\n", c, n, f[2] + f[1] / 2, f[1] }'
-}
-
-# Fails unless both chips use the same fill and each is big enough to be a
-# chip rather than stray wallpaper pixels.
-chip_ok() {
-  local label="$1" colour="$2" count="$3" height="$4" scale="$5" expect="$6"
-  [[ "$colour" == "$expect" ]] ||
-    die "$label: no active chip found (rail's main colour is $colour, chip is $expect)"
-  awk -v n="$count" -v h="$height" -v s="$scale" 'BEGIN { exit !(n >= 300 * s * s && h >= 20 * s) }' ||
-    die "$label: active chip too small (${count} px, ${height} px tall)"
+    -fill black +opaque '#ff00ab' -fill white -opaque '#ff00ab' \
+    -bordercolor black -border 1 -trim -format '%w %h %Y' info: 2>/dev/null)"
+  awk -v box="$box" -v s="$scale" 'BEGIN {
+    split(box, f, " ")
+    if (f[1] < 14 * s || f[1] > 22 * s || f[2] < 2 * s || f[2] > 4 * s) exit 1
+    printf "%.1f\n", f[3] - 1 + f[2] / 2
+  }' || die "$file: expected one active underline, found bounds $box"
 }
 
 workspace_on() {
@@ -273,32 +248,27 @@ second_ws="$(workspace_on "$headless_output")"
 shot "$first_output" "4-left-monitor-ws2.png"
 shot "$headless_output" "5-right-monitor-ws3.png"
 
-echo "Checking each bar's active chip in the screenshots..."
+echo "Checking each bar's active underline in the screenshots..."
 left_scale="$(scale_of "$first_output")"
 right_scale="$(scale_of "$headless_output")"
 left_px="$(rail_px "$first_output")"
 right_px="$(rail_px "$headless_output")"
-read -r c2 n2 y2 h2 < <(chip_in "$out/2-left-monitor-ws1.png" "$left_px")
-read -r c3 n3 y3 h3 < <(chip_in "$out/3-right-monitor-ws1.png" "$right_px")
-read -r c4 n4 y4 h4 < <(chip_in "$out/4-left-monitor-ws2.png" "$left_px")
-read -r c5 n5 y5 h5 < <(chip_in "$out/5-right-monitor-ws3.png" "$right_px")
+y2="$(underline_y "$out/2-left-monitor-ws1.png" "$left_px" "$left_scale")"
+y3="$(underline_y "$out/3-right-monitor-ws1.png" "$right_px" "$right_scale")"
+y4="$(underline_y "$out/4-left-monitor-ws2.png" "$left_px" "$left_scale")"
+y5="$(underline_y "$out/5-right-monitor-ws3.png" "$right_px" "$right_scale")"
 {
   echo "left  $first_output scale $left_scale rail ${left_px}px"
   echo "right $headless_output scale $right_scale rail ${right_px}px"
-  echo "2-left-monitor-ws1   $c2 ${n2}px centre-y $y2"
-  echo "3-right-monitor-ws1  $c3 ${n3}px centre-y $y3"
-  echo "4-left-monitor-ws2   $c4 ${n4}px centre-y $y4"
-  echo "5-right-monitor-ws3  $c5 ${n5}px centre-y $y5"
-} | tee "$out/chips.txt"
+  echo "2-left-monitor-ws1   centre-y $y2"
+  echo "3-right-monitor-ws1  centre-y $y3"
+  echo "4-left-monitor-ws2   centre-y $y4"
+  echo "5-right-monitor-ws3  centre-y $y5"
+} | tee "$out/underlines.txt"
 
-chip_ok "left bar on workspace 1" "$c2" "$n2" "$h2" "$left_scale" "$c2"
-chip_ok "right bar on workspace 11" "$c3" "$n3" "$h3" "$right_scale" "$c2"
-chip_ok "left bar on workspace 2" "$c4" "$n4" "$h4" "$left_scale" "$c2"
-chip_ok "right bar on workspace 13" "$c5" "$n5" "$h5" "$right_scale" "$c2"
-
-# In logical pixels: both bars start with their chip on slot 1, at the same
-# height. Moving the left chip one slot (1 -> 2) gives the slot pitch; the right
-# chip moved two slots (1 -> 3). A right bar that followed the focused monitor
+# In logical pixels: both bars start with their underline on slot 1, at the same
+# height. Moving the left underline one slot (1 -> 2) gives the slot pitch; the right
+# underline moved two slots (1 -> 3). A right bar that followed the focused monitor
 # would mark slot 2 instead, and a pre-4.5 widget would mark nothing on 11-20.
 awk -v y2="$y2" -v y3="$y3" -v y4="$y4" -v y5="$y5" -v ls="$left_scale" -v rs="$right_scale" '
   BEGIN {
@@ -308,13 +278,13 @@ awk -v y2="$y2" -v y3="$y3" -v y4="$y4" -v y5="$y5" -v ls="$left_scale" -v rs="$
       exit 1
     }
     pitch = (y4 - y2) / ls
-    if (pitch < 8) { printf "left chip did not move down from slot 1 to slot 2 (%.1f px)\n", pitch; exit 1 }
+    if (pitch < 8) { printf "left underline did not move down from slot 1 to slot 2 (%.1f px)\n", pitch; exit 1 }
     slots = (y5 - y3) / rs / pitch
     if (slots < 1.6 || slots > 2.4) {
-      printf "right chip moved %.2f slots, expected 2 (slot 1 -> slot 3)\n", slots
+      printf "right underline moved %.2f slots, expected 2 (slot 1 -> slot 3)\n", slots
       exit 1
     }
-  }' > "$tmp/chip-check.log" || die "$(cat "$tmp/chip-check.log")"
+  }' > "$tmp/underline-check.log" || die "$(cat "$tmp/underline-check.log")"
 
 magick montage \
   "$out/2-left-monitor-ws1.png" "$out/3-right-monitor-ws1.png" \
@@ -324,10 +294,10 @@ magick montage \
 
 echo
 echo "PASS: Hyprland keeps each monitor on its own workspace (1/11, then 2/13), and"
-echo "      each bar's chip marks its own monitor's workspace (slot 1/1, then 2/3)."
+echo "      each bar's underline marks its own monitor's workspace (slot 1/1, then 2/3)."
 echo "Screenshots in: $out"
 for file in 1-one-monitor.png 2-left-monitor-ws1.png 3-right-monitor-ws1.png \
-  4-left-monitor-ws2.png 5-right-monitor-ws3.png contact-sheet.png chips.txt; do
+  4-left-monitor-ws2.png 5-right-monitor-ws3.png contact-sheet.png underlines.txt; do
   [[ -f "$out/$file" ]] && echo "  $file"
 done
 echo "Your real session was not changed."

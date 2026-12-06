@@ -670,7 +670,7 @@ Item {
 
   // ── Pebble Shell ─────────────────────────────────────────────────────
   readonly property bool shellMode: vertical
-  readonly property int railWidth: 44
+  readonly property int railWidth: 38
   readonly property int railPadding: 10
   readonly property int frameThickness: 0
   readonly property int crossSize: shellMode ? railWidth : barSize

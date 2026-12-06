@@ -195,18 +195,17 @@ focus.
 It starts a nested Hyprland in a temporary home, adds a virtual second monitor,
 runs only the Pebble bar and the workspaces widget, and switches the two
 monitors to different workspaces. It checks Hyprland's workspace on each
-monitor, then finds the active chip in each rail's screenshot and checks that it
+monitor, then finds the active underline in each rail's screenshot and checks that it
 sits on that monitor's own workspace (a rail that follows the other monitor, or
-a stale widget that shows no chip on 11–20, fails). Your theme state is copied
-into the test home, not linked.
+a stale widget that shows no underline on 11–20, fails). The test home uses a fixed theme palette to identify the underline in screenshots.
 
 ```bash
 ./tests/multi-monitor-workspaces.sh
 ```
 
 It needs Hyprland, `grim`, `jq`, ImageMagick and Quickshell (all part of
-Omarchy), prints the screenshot folder (with `chips.txt`, where it found each
-chip), and leaves your real shell, config and state alone.
+Omarchy), prints the screenshot folder (with `underlines.txt`, where it found each
+underline), and leaves your real shell, config and state alone.
 
 ## Make it yours
 
@@ -237,7 +236,7 @@ By hand instead: copy the files from `~/.config/omarchy-dotfiles-backup/<time>/`
 ## Notes
 
 - Built and used on one laptop (Zenbook 14), on Omarchy 4.0.6 and then 4.5.0. The 4.5 per-monitor workspace indicator is tested against a virtual second monitor with `tests/multi-monitor-workspaces.sh`; multiple physical monitors are still worth a quick look.
-- If a second monitor has no marked workspace after updating, the installed widget is probably stale: re-run `./install.sh` (it backs up first) and restart the shell. The pre-4.5 widget only knows workspaces 1–10, so a monitor on 11–20 shows no active chip.
+- If a second monitor has no marked workspace after updating, the installed widget is probably stale: re-run `./install.sh` (it backs up first) and restart the shell. The pre-4.5 widget only knows workspaces 1–10, so a monitor on 11–20 shows no active underline.
 - The Touchpad drawer finds your touchpad automatically. If it picks the wrong one, set `TOUCHPAD_DEVICE` to the name shown by `hyprctl devices`.
 - `denon.agents` replaces Omarchy's Codex usage reader with one that fixes a read timeout. Remove `~/.local/bin/denon-agent-usage-update` to go back to the stock reader.
 
