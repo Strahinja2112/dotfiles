@@ -25,4 +25,6 @@ Name new Bash checks after the behavior they cover, using lowercase words separa
 
 ## Commits and Pull Requests
 
+When a prompt requests a repository change, commit the completed work before sending your final response. Include only changes related to that prompt. Skip the commit if the requested work is incomplete or produced no repository changes.
+
 Use short, descriptive commit subjects that lead with the change, such as “Add isolated multi-monitor workspace test.” In pull requests, describe the affected desktop behavior, give the Omarchy version and checks you ran, and link related issues when available. Attach screenshots for visible bar or panel changes.
