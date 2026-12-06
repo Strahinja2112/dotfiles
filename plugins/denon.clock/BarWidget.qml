@@ -18,7 +18,7 @@ BarWidget {
   property date displayDate: clock.date
 
   readonly property string configuredFormat: vertical
-    ? setting("verticalFormat", "HH\nmm\ndd\nMMM")
+    ? setting("verticalFormat", "HH\nmm\n—\ndd\nMMM")
     : setting("format", "dddd HH:mm")
   readonly property string configuredAltFormat: vertical
     ? setting("verticalFormatAlt", "dd\nMMM\n'W'ww\n''yy")
