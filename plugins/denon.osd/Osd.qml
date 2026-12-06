@@ -23,7 +23,7 @@ Item {
   readonly property bool mediaOsd: iconKey.indexOf("media") === 0 || iconKey.indexOf("player") === 0
 
   // The card is built out of measured columns instead of fixed widths, so it
-  // keeps exactly `pad` between border and content on every side whatever
+  // keeps exactly `pad` between the card edge and content on every side whatever
   // glyph or message it carries. Messages grow with their text up to
   // `maxMessageWidth` and elide beyond it.
   // Glass surfaces: a compact frosted pill like the bar, glyph in an accent tile.
@@ -152,15 +152,14 @@ Item {
       scale: card.scale
     }
 
-    BorderSurface {
+    Rectangle {
       id: card
-      width: card.borderLeft + root.pad + root.contentWidth + root.pad + Style.space(4) + card.borderRight
-      height: card.borderTop + root.pad + root.tileSize + root.pad + card.borderBottom
+      width: root.contentWidth + 2 * root.pad + Style.space(4)
+      height: root.tileSize + 2 * root.pad
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
       anchors.bottomMargin: Style.space(67)
       color: Commons.Color.popups.background
-      borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, 1)
       radius: height / 2
       opacity: root.opened ? 1 : 0
       scale: root.opened ? 1 : 0.96
@@ -169,10 +168,8 @@ Item {
 
       Row {
         anchors.fill: parent
-        anchors.topMargin: card.borderTop + root.pad
-        anchors.rightMargin: card.borderRight + root.pad + Style.space(4)
-        anchors.bottomMargin: card.borderBottom + root.pad
-        anchors.leftMargin: card.borderLeft + root.pad
+        anchors.margins: root.pad
+        anchors.rightMargin: root.pad + Style.space(4)
         spacing: root.gap
 
         Rectangle {
