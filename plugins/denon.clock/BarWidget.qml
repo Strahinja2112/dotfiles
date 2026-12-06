@@ -18,7 +18,7 @@ BarWidget {
   property date displayDate: clock.date
 
   readonly property string configuredFormat: vertical
-    ? setting("verticalFormat", "HH\n—\nmm")
+    ? setting("verticalFormat", "HH\nmm\ndd\nMMM")
     : setting("format", "dddd HH:mm")
   readonly property string configuredAltFormat: vertical
     ? setting("verticalFormatAlt", "dd\nMMM\n'W'ww\n''yy")
@@ -145,6 +145,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
+    fontSize: Style.font.body * 1.25
     text: root.vertical ? "" : root.displayText
     labelVisible: !root.vertical
     hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== ""
@@ -174,6 +175,7 @@ BarWidget {
           fontSize: modelData.length > 3
             ? button.fontSize * 0.9
             : button.fontSize
+          paintedSize: tightWidth > width ? width : 0
           color: button.foreground
         }
       }
