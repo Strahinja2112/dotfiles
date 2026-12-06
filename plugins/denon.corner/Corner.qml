@@ -121,37 +121,11 @@ Panel {
     id: grip
     anchors.fill: parent
     bar: root.bar
-    text: ""
-    labelVisible: false
-    hasVisualContent: true
+    text: root.battery && root.battery.isPresent ? Math.round(root.batteryLevel * 100) + "%" : "—"
     fixedHeight: Style.space(38)
-    tooltipText: "Control corner · " + Math.round(root.batteryLevel * 100) + "%" + (root.timeLeft ? " · " + root.timeLeft : "")
+    tooltipText: "Control corner · " + text + (root.timeLeft ? " · " + root.timeLeft : "")
     onPressed: function(buttonCode) {
       if (!Motion.PanelMotion.commitHover(root)) root.toggle()
-    }
-    Item {
-      anchors.centerIn: parent
-      width: Style.space(28); height: width
-      Shape {
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-          strokeColor: root.hair; strokeWidth: Style.space(2.5); fillColor: "transparent"
-          PathAngleArc { centerX: Style.space(14); centerY: Style.space(14); radiusX: Style.space(11.5); radiusY: Style.space(11.5); startAngle: 0; sweepAngle: 360 }
-        }
-        ShapePath {
-          strokeColor: root.batteryLevel <= 0.2 && !root.charging ? Commons.Color.urgent : root.accent
-          strokeWidth: Style.space(2.5); fillColor: "transparent"; capStyle: ShapePath.RoundCap
-          PathAngleArc { centerX: Style.space(14); centerY: Style.space(14); radiusX: Style.space(11.5); radiusY: Style.space(11.5); startAngle: -90; sweepAngle: 360 * root.batteryLevel }
-        }
-      }
-      Text {
-        anchors.centerIn: parent
-        text: root.charging ? "󱐋" : "󰒓"
-        color: grip.foreground
-        font.family: Style.font.family
-        font.pixelSize: Style.space(12)
-      }
     }
   }
 
