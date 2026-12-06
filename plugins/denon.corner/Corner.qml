@@ -121,9 +121,11 @@ Panel {
     id: grip
     anchors.fill: parent
     bar: root.bar
-    text: root.battery && root.battery.isPresent ? Math.round(root.batteryLevel * 100) + "%" : "—"
+    readonly property bool hasBattery: root.battery && root.battery.isPresent
+    text: hasBattery ? String(Math.round(root.batteryLevel * 100)) : "—"
+    fontSize: Style.font.body * 1.25
     fixedHeight: Style.space(38)
-    tooltipText: "Control corner · " + text + (root.timeLeft ? " · " + root.timeLeft : "")
+    tooltipText: "Control corner · " + text + (hasBattery ? "%" : "") + (root.timeLeft ? " · " + root.timeLeft : "")
     onPressed: function(buttonCode) {
       if (!Motion.PanelMotion.commitHover(root)) root.toggle()
     }
