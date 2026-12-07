@@ -35,6 +35,7 @@ This will install into your home folder:
   - bar layout             -> ~/.config/omarchy/shell.json
   - Hyprland look and keys -> ~/.config/hypr/ (monitors.lua is left alone)
   - fastfetch and foot     -> ~/.config/fastfetch/, ~/.config/foot/
+  - Starship prompt        -> ~/.config/starship.toml
   - helper scripts         -> ~/.local/share/, ~/.local/bin/
   - Theme Studio, Tricky Tiles and Softly from their own GitHub repos
   - one system package if missing: qt6-5compat (asks for your password)
@@ -92,13 +93,15 @@ for bin in "$here"/local/bin/*; do
   chmod +x "$HOME/.local/bin/$(basename "$bin")"
 done
 
-echo "Installing Hyprland, fastfetch and foot config..."
+echo "Installing Hyprland, fastfetch, foot and Starship config..."
 for file in "$here"/hypr/*.lua; do
   place "$file" "$config/hypr/$(basename "$file")"
 done
 place "$here/fastfetch/config.jsonc" "$config/fastfetch/config.jsonc"
 place "$here/fastfetch/dashboard.py" "$config/fastfetch/dashboard.py"
 place "$here/foot/foot.ini" "$config/foot/foot.ini"
+place "$here/starship.toml" "$config/starship.toml"
+touch "$backup/starship-installed"
 
 # Touchpad drawer: write its settings file once, from the current values.
 if [[ ! -e "$config/hypr/touchpad-control.lua" ]] &&

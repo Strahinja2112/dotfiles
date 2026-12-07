@@ -43,12 +43,26 @@ if [[ -d "$backups" ]]; then
   done < <(find "$backups" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -n | cut -d' ' -f2-)
 fi
 
+# Starship was added after the initial installer release.
+starship_run=""
+for dir in "${runs[@]}"; do
+  if [[ -f "$dir/starship-installed" ]]; then
+    starship_run="$dir"
+    targets+=("$config/starship.toml")
+    break
+  fi
+done
+
 # original_of <path> -> the oldest backup copy of it, or nothing. Only the first install saw
 # your own files; a path first backed up by a later run was already ours.
 original_of() {
   local rel="${1#"$HOME"/}"
   ((${#runs[@]})) || return 0
-  [[ ! -e "${runs[0]}/$rel" ]] || printf '%s' "${runs[0]}/$rel"
+  local run="${runs[0]}"
+  if [[ "$1" == "$config/starship.toml" ]]; then
+    run="$starship_run"
+  fi
+  [[ ! -e "$run/$rel" ]] || printf '%s' "$run/$rel"
 }
 
 restore=() remove=()
