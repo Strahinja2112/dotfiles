@@ -1,7 +1,8 @@
 {
   "logo": {
-    "type": "small",
-    "source": "arch",
+    "type": "data",
+    "source": "$1           ▄\n$1          ▟█▙\n$1         ▟███▙\n$1        ▟█████▙\n$1       ▂▔▀▜████▙\n$1      ▟██▅▂▝████▙\n$1     ▟███████████▙\n$1    ▟██████▀▀█████▙\n$1   ▟█████▛    ▜████▙\n$1  ▟█████▀      ▀████▙\n$1 ▟██▛▀            ▀▜██▙",
+    "color": { "1": "blue" },
     "padding": {
       "right": 3
     }
@@ -16,6 +17,8 @@
     }
   },
   "modules": [
+    "break",
+    "break",
     { "type": "os", "key": "OS", "format": "{pretty-name}" },
     { "type": "wm", "key": "WM", "format": "{pretty-name}" },
     { "type": "cpu", "key": "CPU", "format": "{name}" },
