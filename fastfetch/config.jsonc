@@ -3,7 +3,7 @@
     "type": "small",
     "source": "arch",
     "color": { "1": "#89a67d", "2": "#89a67d" },
-    "padding": { "left": 1, "right": 4, "top": 4 }
+    "padding": { "left": 1, "right": 4, "top": 2 }
   },
   "display": {
     "separator": "  ",
@@ -25,8 +25,6 @@
     { "type": "memory", "key": "󰍛 RAM" },
     "break",
     { "type": "wm", "key": "󰖲 WM", "format": "{pretty-name} {version} ({protocol-name})" },
-    { "type": "terminal", "key": "󰆍 Term" },
-    "break",
-    { "type": "colors", "symbol": "circle", "paddingLeft": 2, "range": [0, 7] }
+    { "type": "terminal", "key": "󰆍 Term" }
   ]
 }
