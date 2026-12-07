@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+policy_dir=/etc/chromium/policies
+policy="$policy_dir/managed/color.json"
+backup="$policy_dir/color.json.disabled"
+
+if [[ ! -e "$policy" && ! -L "$policy" ]]; then
+  printf '%s\n' 'The Chromium theme policy is already disabled.'
+  exit 0
+fi
+
+sudo /usr/bin/mv --no-target-directory --backup=numbered -- "$policy" "$backup"
+printf '%s\n' 'Theme policy disabled. In Helium, open chrome://policy and click Reload policies.'
