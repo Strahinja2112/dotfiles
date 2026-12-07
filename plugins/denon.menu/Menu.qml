@@ -232,7 +232,7 @@ Item {
   }
 
   function rowListHeight(_serial, _count, _filter, _divider) {
-    if (displayModel.count === 0) return root.baseRowHeight
+    if (displayModel.count === 0) return emptyState.implicitHeight + Style.space(24)
 
     var totals = []
     var total = 0
@@ -252,7 +252,7 @@ Item {
 
   function dmenuRowListHeight(_serial, _count, _filter) {
     if (root.mode === "input") return 0
-    if (displayModel.count === 0) return root.baseRowHeight
+    if (displayModel.count === 0) return emptyState.implicitHeight + Style.space(24)
 
     var available = availableRowsHeight()
     if (root.dmenuMaxHeight > 0) available = Math.min(available, Style.space(root.dmenuMaxHeight))
@@ -1748,6 +1748,8 @@ Item {
           }
 
           Column {
+            id: emptyState
+            width: parent.width
             anchors.centerIn: parent
             spacing: Style.space(8)
             visible: displayModel.count === 0 && root.mode !== "input"
@@ -1759,7 +1761,7 @@ Item {
               font.family: root.fontFamily
               font.pixelSize: Style.font.displayLarge
               horizontalAlignment: Text.AlignHCenter
-              width: Style.space(320)
+              width: parent.width
             }
 
             Text {
@@ -1770,7 +1772,8 @@ Item {
               font.family: root.fontFamily
               font.pixelSize: Style.font.title
               horizontalAlignment: Text.AlignHCenter
-              width: Style.space(320)
+              width: parent.width
+              elide: Text.ElideRight
             }
           }
         }
