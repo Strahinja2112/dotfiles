@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "light_readable": true,
+  "active": 0.68,
+  "inactive": 0.68,
+  "browser_active": 0.82,
+  "browser_inactive": 0.82,
+  "noise": 0.0,
+  "size": 9,
+  "contrast": 1.0,
+  "brightness": 1.0,
+  "vibrancy": 0.17,
+  "preset": "frosted"
+}
