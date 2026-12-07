@@ -19,13 +19,13 @@ hl.config({
   },
   general = {
     layout = "tiling",
-    gaps_in = 2,
+    gaps_in = 3,
     gaps_out = 5,
     border_size = 0,
   },
   -- The Omarchy shell also uses this radius for its panels and controls.
   decoration = {
-    rounding = 5,
+    rounding = 10,
     rounding_power = 2.0,
     blur = {
       enabled = true,

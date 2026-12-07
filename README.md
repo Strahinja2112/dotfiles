@@ -8,7 +8,7 @@ A frosted left sidebar, a compact control panel, a search-first menu, recessed w
 <p>
 <a href="https://omarchy.org"><img alt="Omarchy 4.0.6+, 4.5 and 4.6" src="https://img.shields.io/badge/omarchy-4.0.6%2B%20%7C%204.5%20%7C%204.6-7AA2F7?style=flat-square"></a>
 <img alt="Hyprland 0.56+" src="https://img.shields.io/badge/hyprland-0.56%2B-1E2330?style=flat-square">
-<img alt="24 plugins" src="https://img.shields.io/badge/shell%20plugins-24-1E2330?style=flat-square">
+<img alt="25 plugins" src="https://img.shields.io/badge/shell%20plugins-25-1E2330?style=flat-square">
 <img alt="Backs up first" src="https://img.shields.io/badge/installer-backs%20up%20first-1E2330?style=flat-square">
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-1E2330?style=flat-square"></a>
 </p>
@@ -104,7 +104,7 @@ The screenshots use Solitude with the included forest wallpaper. Artzen and Arc 
 You need a working Omarchy 4 install (4.0.6 or newer; 4.5 and 4.6 supported). The installer adds one system package if it is missing, `qt6-5compat`, which the rail draws its edges with; it asks for your password for that.
 
 ```bash
-git clone https://github.com/Strahinja2112/omarchy-dotfiles.git
+git clone https://github.com/Strahinja2112/dotfiles.git omarchy-dotfiles
 cd omarchy-dotfiles
 ./install.sh
 ```
@@ -114,19 +114,27 @@ The script lists what it will change and asks once. Everything it replaces is co
 Then log out and back in, or run `hyprctl reload && omarchy restart shell`.
 
 To match the look on the original PC, select Solitude and the included forest wallpaper
-by Haseeb Jamil. Copy the wallpaper to your theme folder so it stays available to the
-background switcher.
+by Haseeb Jamil. Copy the included wallpapers to your theme folder so they stay
+available to the background switcher.
 
 ```bash
 omarchy theme set solitude
 mkdir -p ~/.config/omarchy/backgrounds/solitude
-cp wallpapers/haseeb-jamil-J2jtcRbiL-4-unsplash.jpg ~/.config/omarchy/backgrounds/solitude/
+cp wallpapers/*.jpg wallpapers/*.png ~/.config/omarchy/backgrounds/solitude/
 omarchy theme bg set ~/.config/omarchy/backgrounds/solitude/haseeb-jamil-J2jtcRbiL-4-unsplash.jpg
 ```
 
-Foot uses Adwaita Mono. Install the `adwaita-fonts` package if the font is missing.
-The dock preset applies when the machine has no saved dock settings. The installer
-keeps any dock settings already saved on the destination machine.
+The other Solitude backgrounds can be added to the same folder. Download the
+photos from [Eberhard Grossgasteiger](https://www.pexels.com/photo/1287075/) and
+[Arlind Photography](https://www.pexels.com/photo/30124951/).
+
+Foot uses MonoLisa at size 13, with Adwaita Mono as a fallback. Install MonoLisa
+from your [MonoLisa account](https://www.monolisa.dev/orders), and install the
+`adwaita-fonts` package if you need the fallback. To use MonoLisa across Omarchy,
+run `omarchy font set MonoLisa` after installing it.
+
+The dock defaults to off when the machine has no saved dock settings. The
+installer keeps any dock settings already saved on the destination machine.
 
 ### Installing with an AI agent
 
@@ -136,7 +144,7 @@ Paste this repository's link into your coding agent (Claude Code, Codex and so o
 2. Clone the repo and run the installer without the prompt:
 
    ```bash
-   git clone https://github.com/Strahinja2112/omarchy-dotfiles.git ~/omarchy-dotfiles
+   git clone https://github.com/Strahinja2112/dotfiles.git ~/omarchy-dotfiles
    ~/omarchy-dotfiles/install.sh --yes
    ```
 

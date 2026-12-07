@@ -1,0 +1,484 @@
+{
+  "$schema": "https://raw.githubusercontent.com/omarchy/omarchy/main/schemas/plugin.json",
+  "schemaVersion": 1,
+  "id": "archy.smon",
+  "name": "Smon",
+  "version": "2.0.0",
+  "author": "Strahinja2112 (based on zoltanf, meviusisback, and Edgar Silva)",
+  "license": "MIT",
+  "description": "Omarchy system monitor with stacked sidebar readings, CPU temperature, RAM usage, gauges, and a detailed system panel.",
+  "repository": "https://github.com/Strahinja2112/smon",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "qml/Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "Smon",
+    "description": "Grouped apps with CPU and RAM readings, hardware telemetry, and mounted storage in the system panel.",
+    "category": "System",
+    "allowMultiple": true,
+    "defaultSection": "right",
+    "defaults": {
+      "mode": "icons",
+      "itemsOrder": "gpu,cpu,cpu-temp,ram",
+      "refreshIntervalSec": 2,
+      "batteryRefreshIntervalSec": 3.5,
+      "showGpu": true,
+      "showCpu": true,
+      "showCpuTemp": true,
+      "showGpuTemp": false,
+      "showRam": true,
+      "showTopProcs": true,
+      "topProcCount": 5,
+      "topProcSort": "ram",
+      "showDisks": true,
+      "diskHideMounts": [
+        "/boot",
+        "/boot/efi",
+        "/efi"
+      ],
+      "panelSections": [
+        "processor",
+        "memory",
+        "storage",
+        "network",
+        "procs",
+        "gpu"
+      ],
+      "panelSectionsHidden": [],
+      "panelSectionsCollapsed": [],
+      "pauseWhenIdleSec": 120,
+      "panelDials": [
+        "cpu",
+        "ram",
+        "gpu"
+      ],
+      "panelDialsHidden": [],
+      "showGauges": true,
+      "showValues": false,
+      "showClocks": false,
+      "iconSize": 0,
+      "ramFormat": "used/total",
+      "tempFormat": "degree-unit",
+      "gpu": "auto",
+      "fahrenheit": false,
+      "warnPercent": 70,
+      "criticalPercent": 90,
+      "warnTempC": 75,
+      "criticalTempC": 90,
+      "diskWarnPercent": 80,
+      "diskCriticalPercent": 95,
+      "gpuIcon": "󰾲",
+      "cpuIcon": "",
+      "tempIcon": "",
+      "gpuTempIcon": "󰔏",
+      "ramIcon": "",
+      "clockIcon": "󰓅",
+      "clickCommand": "",
+      "percentPad": "none",
+      "monitors": ""
+    },
+    "schema": [
+      {
+        "key": "mode",
+        "type": "enum",
+        "label": "Readout",
+        "options": [
+          "icons",
+          "compact",
+          "full",
+          "labels"
+        ],
+        "defaultValue": "icons",
+        "description": "icons is sleek icon + figures + temperature; compact is glyph + gauge; full adds the temperature; labels spells the readout out as words. Right-clicking the widget cycles them."
+      },
+      {
+        "key": "itemsOrder",
+        "type": "string",
+        "label": "Item sequence",
+        "defaultValue": "gpu,cpu,cpu-temp,ram",
+        "description": "Order of telemetry items in the bar, comma-separated: 'gpu,cpu,cpu-temp,ram' or 'gpu,cpu,cpu-temp,gpu-temp,ram'."
+      },
+      {
+        "key": "showGpu",
+        "type": "boolean",
+        "label": "Show GPU load",
+        "defaultValue": true,
+        "description": "Show GPU load in the top bar (hidden automatically if no GPU card is found)."
+      },
+      {
+        "key": "showCpu",
+        "type": "boolean",
+        "label": "Show CPU load",
+        "defaultValue": true,
+        "description": "Show CPU load percentage in the top bar."
+      },
+      {
+        "key": "showCpuTemp",
+        "type": "boolean",
+        "label": "Show CPU temperature",
+        "defaultValue": true,
+        "description": "Show CPU temperature with thermometer icon."
+      },
+      {
+        "key": "showGpuTemp",
+        "type": "boolean",
+        "label": "Show GPU temperature",
+        "defaultValue": false,
+        "description": "Show GPU temperature in the top bar."
+      },
+      {
+        "key": "showRam",
+        "type": "boolean",
+        "label": "Show memory",
+        "defaultValue": true,
+        "description": "Show RAM / memory usage."
+      },
+      {
+        "key": "showTopProcs",
+        "type": "boolean",
+        "label": "Show top processes",
+        "defaultValue": true,
+        "description": "Show the top processes by RAM in the system panel (sampled only while the panel is open)."
+      },
+      {
+        "key": "topProcCount",
+        "type": "integer",
+        "label": "Top process count",
+        "min": 3,
+        "max": 12,
+        "step": 1,
+        "defaultValue": 5,
+        "description": "How many processes to list in the top-processes section (3-12, sorted by the active metric)."
+      },
+      {
+        "key": "topProcSort",
+        "type": "enum",
+        "label": "Top process metric",
+        "options": [
+          "cpu",
+          "ram"
+        ],
+        "defaultValue": "ram",
+        "description": "Sort top processes by CPU load or RAM."
+      },
+      {
+        "key": "showDisks",
+        "type": "boolean",
+        "label": "Show storage",
+        "defaultValue": true,
+        "description": "Show free space for every mounted disk, removable drive and network share in the system panel (sampled only while the panel is open; idle automounts are not triggered)."
+      },
+      {
+        "key": "diskHideMounts",
+        "type": "string",
+        "label": "Storage: hidden mount points",
+        "defaultValue": "/boot,/boot/efi,/efi",
+        "description": "Comma-separated mount points left out of the Storage section. The EFI system partition is hidden by default."
+      },
+      {
+        "key": "panelSections",
+        "type": "string",
+        "label": "Panel section order",
+        "defaultValue": "processor,memory,storage,network,procs,gpu",
+        "description": "Order of the system panel sections, comma-separated. Missing ones are appended. Easier from the panel's gear settings."
+      },
+      {
+        "key": "panelSectionsHidden",
+        "type": "string",
+        "label": "Hidden panel sections",
+        "defaultValue": "",
+        "description": "Comma-separated panel sections to hide (processor, memory, storage, network, procs, gpu)."
+      },
+      {
+        "key": "pauseWhenIdleSec",
+        "type": "number",
+        "label": "Pause when idle (s)",
+        "defaultValue": 120,
+        "description": "Stop sampling after this many seconds without keyboard or mouse input (screensaver, lock, screen off), unless the panel is open. A playing video counts as activity. 0 never pauses."
+      },
+      {
+        "key": "panelSectionsCollapsed",
+        "type": "string",
+        "label": "Folded panel sections",
+        "defaultValue": "",
+        "description": "Comma-separated panel sections shown folded to their header (processor, memory, storage, network, procs, gpu). Clicking a section's header edits this."
+      },
+      {
+        "key": "panelDials",
+        "type": "string",
+        "label": "Panel dial order",
+        "defaultValue": "cpu,ram,gpu",
+        "description": "Order of the round dials at the top of the panel, comma-separated."
+      },
+      {
+        "key": "panelDialsHidden",
+        "type": "string",
+        "label": "Hidden panel dials",
+        "defaultValue": "",
+        "description": "Comma-separated dials to hide (cpu, ram, gpu)."
+      },
+      {
+        "key": "ramFormat",
+        "type": "enum",
+        "label": "Memory format",
+        "options": [
+          "used/total",
+          "used",
+          "percent",
+          "free",
+          "available"
+        ],
+        "defaultValue": "used/total",
+        "description": "'used/total' (12/23G), 'used' (12.3G), 'percent' (52%), 'free' (11.1G), or 'available' (11.1G)."
+      },
+      {
+        "key": "tempFormat",
+        "type": "enum",
+        "label": "Temperature format",
+        "options": [
+          "degree-unit",
+          "degree",
+          "unit",
+          "unit-lower",
+          "bare"
+        ],
+        "defaultValue": "degree-unit",
+        "description": "'degree-unit' (45°C/113°F), 'degree' (45°), 'unit' (45C), 'unit-lower' (45c), or 'bare' (45)."
+      },
+      {
+        "key": "fahrenheit",
+        "type": "boolean",
+        "label": "Use Fahrenheit (°F)",
+        "defaultValue": false,
+        "description": "Display temperatures in Fahrenheit (°F) instead of Celsius (°C)."
+      },
+      {
+        "key": "percentPad",
+        "type": "enum",
+        "label": "Percentage padding",
+        "options": [
+          "none",
+          "zero",
+          "lead",
+          "trail"
+        ],
+        "defaultValue": "none",
+        "description": "How percentages hold width: 'none' (natural flow), 'zero' (03%), 'lead' ( 3%), or 'trail'. Figure cells always reserve slot width in every mode."
+      },
+      {
+        "key": "showGauges",
+        "type": "boolean",
+        "label": "Show vertical gauges",
+        "defaultValue": true,
+        "description": "Show vertical battery-style capsule gauges in the bar."
+      },
+      {
+        "key": "showValues",
+        "type": "boolean",
+        "label": "Show figures with gauges",
+        "defaultValue": false,
+        "description": "Put numeric figures beside vertical gauges in compact and full modes."
+      },
+      {
+        "key": "showClocks",
+        "type": "boolean",
+        "label": "Show clock speeds",
+        "defaultValue": false,
+        "description": "CPU average clock across all threads, and GPU core clock, in GHz."
+      },
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Sample interval (seconds)",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "defaultValue": 2
+      },
+      {
+        "key": "batteryRefreshIntervalSec",
+        "type": "number",
+        "label": "Sample interval on battery (seconds)",
+        "min": 1,
+        "max": 60,
+        "step": 0.5,
+        "defaultValue": 3.5,
+        "description": "Used while the laptop runs on battery. Never faster than the sample interval above. The open panel samples every 2 s on battery."
+      },
+      {
+        "key": "gpuIcon",
+        "type": "string",
+        "label": "GPU glyph",
+        "defaultValue": "󰾲"
+      },
+      {
+        "key": "cpuIcon",
+        "type": "string",
+        "label": "CPU glyph",
+        "defaultValue": ""
+      },
+      {
+        "key": "tempIcon",
+        "type": "string",
+        "label": "Temperature glyph",
+        "defaultValue": ""
+      },
+      {
+        "key": "gpuTempIcon",
+        "type": "string",
+        "label": "GPU Temperature glyph",
+        "defaultValue": "󰔏"
+      },
+      {
+        "key": "ramIcon",
+        "type": "string",
+        "label": "Memory glyph",
+        "defaultValue": ""
+      },
+      {
+        "key": "clockIcon",
+        "type": "string",
+        "label": "Clock glyph",
+        "defaultValue": "󰓅"
+      },
+      {
+        "key": "padOpacity",
+        "type": "number",
+        "label": "Percentage pad opacity",
+        "min": 0,
+        "max": 1,
+        "step": 0.05,
+        "defaultValue": 0.3,
+        "description": "Opacity of the padded percentage background (0-1)."
+      },
+      {
+        "key": "gpuIconRotation",
+        "type": "integer",
+        "label": "GPU glyph rotation (deg)",
+        "min": -360,
+        "max": 360,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "Rotate the GPU glyph (0, 90, 180, 270)."
+      },
+      {
+        "key": "cpuIconRotation",
+        "type": "integer",
+        "label": "CPU glyph rotation (deg)",
+        "min": -360,
+        "max": 360,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "Rotate the CPU glyph (0, 90, 180, 270)."
+      },
+      {
+        "key": "tempIconRotation",
+        "type": "integer",
+        "label": "Temperature glyph rotation (deg)",
+        "min": -360,
+        "max": 360,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "Rotate the temperature glyph (0, 90, 180, 270)."
+      },
+      {
+        "key": "ramIconRotation",
+        "type": "integer",
+        "label": "Memory glyph rotation (deg)",
+        "min": -360,
+        "max": 360,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "Rotate the memory glyph (0, 90, 180, 270)."
+      },
+      {
+        "key": "iconSize",
+        "type": "integer",
+        "label": "Icon size (px)",
+        "min": 0,
+        "max": 48,
+        "step": 1,
+        "defaultValue": 0,
+        "description": "0 follows the theme's bar icon size."
+      },
+      {
+        "key": "warnPercent",
+        "type": "integer",
+        "label": "Warning load (%)",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "defaultValue": 70
+      },
+      {
+        "key": "criticalPercent",
+        "type": "integer",
+        "label": "Critical load (%)",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "defaultValue": 90
+      },
+      {
+        "key": "warnTempC",
+        "type": "integer",
+        "label": "Warning temp (°C)",
+        "min": 1,
+        "max": 150,
+        "step": 1,
+        "defaultValue": 75
+      },
+      {
+        "key": "criticalTempC",
+        "type": "integer",
+        "label": "Critical temp (°C)",
+        "min": 1,
+        "max": 150,
+        "step": 1,
+        "defaultValue": 90
+      },
+      {
+        "key": "diskWarnPercent",
+        "type": "integer",
+        "label": "Warning disk use (%)",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "defaultValue": 80
+      },
+      {
+        "key": "diskCriticalPercent",
+        "type": "integer",
+        "label": "Critical disk use (%)",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "defaultValue": 95
+      },
+      {
+        "key": "gpu",
+        "type": "string",
+        "label": "GPU card preference",
+        "defaultValue": "auto",
+        "description": "'auto' picks the active card; otherwise an index ('0', '1') or name substring."
+      },
+      {
+        "key": "monitors",
+        "type": "string",
+        "label": "Monitors",
+        "defaultValue": "",
+        "description": "Which screens to draw on by connector name (e.g. 'DP-1,HDMI-A-1'). Empty means all screens."
+      },
+      {
+        "key": "clickCommand",
+        "type": "string",
+        "label": "Left click runs",
+        "defaultValue": "",
+        "description": "Shell command run on left click via 'bash -lc' as you, unsandboxed. Leave empty to open the built-in system telemetry panel. Only set it from a source you trust: anything that can write this widget's settings can run code on your next click."
+      }
+    ]
+  }
+}

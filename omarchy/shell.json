@@ -12,20 +12,14 @@
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "denon.clock",
           "verticalFormat": "HH\nmm\n—\ndd\nMMM"
-        },
-        {
-          "id": "denon.weather"
-        },
-        {
-          "id": "omarchy.system-update"
         }
       ],
       "left": [
         {
-          "id": "denon.agents"
+          "id": "denon.workspaces"
         },
         {
-          "id": "denon.workspaces"
+          "id": "omarchy.system-update"
         }
       ],
       "right": [
@@ -33,6 +27,14 @@
           "id": "denon.tray",
           "pinned": [
             "snip"
+          ]
+        },
+        {
+          "id": "archy.smon",
+          "mode": "compact",
+          "panelSectionsCollapsed": [
+            "procs",
+            "network"
           ]
         },
         {
@@ -81,13 +83,6 @@
         {
           "id": "denon.power",
           "hidden": true
-        },
-        {
-          "id": "denon.indicators",
-          "items": [
-            "StayAwake"
-          ],
-          "alwaysShow": true
         },
         {
           "id": "denon.corner"
@@ -148,6 +143,7 @@
       "cliamp",
       "Game Vibes"
     ],
-    "position": "bottom"
+    "position": "bottom",
+    "visibility": "off"
   }
 }
