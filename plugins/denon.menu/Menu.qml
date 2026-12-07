@@ -1441,7 +1441,7 @@ Item {
           // Tide: an accent caret after the prompt, blinking while open.
           Rectangle {
             visible: promptText.tideHeader && panel.want
-            x: promptText.x + Math.min(promptText.contentWidth, promptText.width) + Style.space(8)
+            x: promptText.x + Math.min(promptText.contentWidth, promptText.width) + Style.space(2)
             anchors.verticalCenter: parent.verticalCenter
             width: 2
             height: Style.space(28)
