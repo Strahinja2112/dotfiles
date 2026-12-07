@@ -1816,7 +1816,7 @@ Item {
 
         RightModules {
           anchors.bottom: parent.bottom
-          anchors.bottomMargin: Style.space(8)
+          anchors.bottomMargin: Style.space(2)
           anchors.horizontalCenter: parent.horizontalCenter
         }
       }
