@@ -1573,7 +1573,7 @@ Item {
                 text: row.icon
                 color: row.hasCursor ? (root.tide ? root.tideAccent : Commons.Color.accent) : Util.alpha(root.foreground, root.tide ? 0.7 : 0.75)
                 font.family: row.iconFont.length > 0 ? row.iconFont : root.iconFamily
-                font.pixelSize: root.tide ? Style.font.icon - 1 : Style.font.icon
+                font.pixelSize: root.tide ? Style.space(22) : Style.font.icon
                 width: Style.space(root.tide ? 22 : 28)
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -1588,7 +1588,7 @@ Item {
                 id: lineIconImage
                 visible: false
                 source: row.lineIcon ? Qt.resolvedUrl("icons/" + root.lineIcons[row.itemId] + ".svg") : ""
-                width: Style.space(18)
+                width: Style.space(22)
                 height: width
                 sourceSize.width: width * Screen.devicePixelRatio
                 sourceSize.height: height * Screen.devicePixelRatio
@@ -1609,8 +1609,8 @@ Item {
               Image {
                 id: appIconImage
                 visible: row.isApp
-                width: Style.font.iconLarge - 2
-                height: Style.font.iconLarge - 2
+                width: root.tide ? Style.space(22) : Style.font.iconLarge - 2
+                height: width
                 fillMode: Image.PreserveAspectFit
                 // Decode at physical pixels — a logical-size decode leaves
                 // PNG icons upscaled and blurry on HiDPI displays.
