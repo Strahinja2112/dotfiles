@@ -13,7 +13,7 @@ A frosted left sidebar, a quarter-circle control corner, a search-first menu, re
 <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-1E2330?style=flat-square"></a>
 </p>
 
-<img src="docs/fastfetch-claude.webp" alt="fastfetch dashboard next to Claude Code, Artzen theme" width="880">
+<img src="docs/pebble-desktop.webp" alt="Pebble's left sidebar and desktop menu over the included forest wallpaper" width="880">
 
 </div>
 
@@ -29,6 +29,14 @@ A frosted left sidebar, a quarter-circle control corner, a search-first menu, re
 
 <br>
 
+## Screenshots
+
+| Main menu | Appearance submenu |
+|---|---|
+| ![Pebble menu with larger labels and icons](docs/pebble-menu.webp) | ![Appearance submenu with theme, background, font and window settings](docs/pebble-appearance.webp) |
+
+Open the menu with <kbd>Super</kbd> + <kbd>Space</kbd>. Type to search or use the arrow keys and <kbd>Enter</kbd> to browse. <kbd>Esc</kbd> clears the search or closes the menu when the search is empty.
+
 <table>
 <tr>
 <td width="50%"><img src="docs/fastfetch-corner.webp" alt="fastfetch dashboard and the control corner, Artzen theme"></td>
@@ -40,11 +48,9 @@ A frosted left sidebar, a quarter-circle control corner, a search-first menu, re
 </tr>
 </table>
 
-<p align="center"><sub>
-Themes: Artzen and Arc Blueberry. The screenshots show my own name ("MARY") as the menu and fastfetch title;
-a fresh install says OMARCHY until you <a href="#make-it-yours">set yours</a>.
-The usage drawer's banked-reset button ships for Codex only.
-</sub></p>
+The Artzen and Arc Blueberry screenshots use a customized fastfetch heading. See [Make it yours](#make-it-yours) to set your own. The usage drawer's banked-reset button is available for Codex.
+
+<img src="docs/fastfetch-claude.webp" alt="fastfetch dashboard next to Claude Code on the Artzen theme" width="880">
 
 Most of it was made by describing what I wanted to Claude Code, having it show me ten or more takes, then iterating on the one I liked.
 
@@ -56,7 +62,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 <td width="50%" valign="top"><strong>Control corner.</strong><br>A quarter-circle drawer out of the rail's bottom corner: brightness, volume and mic as arcs, quick toggles, battery and power profile.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong>Search-first menu.</strong><br>Super + Space opens "What do you need?": type to search every Omarchy action, or browse Apps, Style, Setup and the rest. It carries your own name as its title.</td>
+<td width="50%" valign="top"><strong>Search-first menu.</strong><br>Super + Space opens “What do you need?” Type to find apps and Omarchy actions, or browse categories such as Apps, Appearance and Setup.</td>
 <td width="50%" valign="top"><strong>Studio drawer.</strong><br>Glass (opacity, blur, backdrop), Depth (recessed or raised windows, tuned for light and dark themes), Tricky Tiles motion and display in one place.</td>
 </tr>
 <tr>
@@ -103,7 +109,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 
 ## Themes
 
-The screenshots use two themes. Their wallpapers come with them.
+The current menu screenshots use Solitude with the included forest wallpaper. The other screenshots use these themes, which ship with their own wallpapers.
 
 - **Artzen** by tahfizhabib: `omarchy theme install https://github.com/tahfizhabib/omarchy-artzen-theme`
 - **Arc Blueberry** by vale-c: `omarchy theme install https://github.com/vale-c/omarchy-arc-blueberry`
@@ -113,7 +119,7 @@ The screenshots use two themes. Their wallpapers come with them.
 You need a working Omarchy 4 install (4.0.6 or newer; 4.5 and 4.6 supported). The installer adds one system package if it is missing, `qt6-5compat`, which the rail draws its edges with; it asks for your password for that.
 
 ```bash
-git clone https://github.com/strahinja2112/omarchy-dotfiles
+git clone https://github.com/Strahinja2112/omarchy-dotfiles.git
 cd omarchy-dotfiles
 ./install.sh
 ```
@@ -145,7 +151,7 @@ Paste this repository's link into your coding agent (Claude Code, Codex and so o
 2. Clone the repo and run the installer without the prompt:
 
    ```bash
-   git clone https://github.com/strahinja2112/omarchy-dotfiles ~/omarchy-dotfiles
+   git clone https://github.com/Strahinja2112/omarchy-dotfiles.git ~/omarchy-dotfiles
    ~/omarchy-dotfiles/install.sh --yes
    ```
 
@@ -209,7 +215,7 @@ underline), and leaves your real shell, config and state alone.
 
 ## Make it yours
 
-**Name.** The menu title and the fastfetch heading read one setting. Add this to `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
+**Name.** The menu's branding and the fastfetch heading read one setting. Add this to `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
 
 ```jsonc
 {
@@ -217,7 +223,7 @@ underline), and leaves your real shell, config and state alone.
 }
 ```
 
-Without it, both say OMARCHY. The big fastfetch logo is Omarchy's own `~/.config/omarchy/branding/about.txt`, so replace that file to change the logo.
+The default fastfetch heading is OMARCHY. The Pebble menu opens with “What do you need?” as its search prompt. Replace `~/.config/omarchy/branding/about.txt` to change the fastfetch logo.
 
 **Bar layout.** `~/.config/omarchy/shell.json` decides which widgets sit where. Remove any you don't want (for example `denon.dropbox` or `denon.agents`).
 
