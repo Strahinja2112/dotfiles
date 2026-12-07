@@ -2,26 +2,31 @@
   "logo": {
     "type": "small",
     "source": "arch",
-    "padding": {
-      "right": 3
-    }
+    "color": { "1": "#89a67d", "2": "#89a67d" },
+    "padding": { "left": 1, "right": 4, "top": 4 }
   },
   "display": {
     "separator": "  ",
     "color": {
-      "keys": "blue"
+      "keys": "#89a67d",
+      "title": "#89a67d",
+      "output": "#c1b69c"
     },
-    "key": {
-      "width": 8
-    }
+    "key": { "width": 10 }
   },
   "modules": [
-    { "type": "os", "key": "OS", "format": "{pretty-name}" },
-    { "type": "wm", "key": "WM", "format": "{pretty-name}" },
-    { "type": "cpu", "key": "CPU", "format": "{name}" },
-    { "type": "gpu", "key": "GPU", "format": "{name}" },
-    { "type": "memory", "key": "RAM" },
-    { "type": "disk", "key": "Disk", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})" },
-    { "type": "uptime", "key": "Uptime" }
+    { "type": "title", "format": "{user-name}@{host-name}" },
+    "break",
+    { "type": "os", "key": "󰣇 OS", "format": "{pretty-name} {arch}" },
+    { "type": "kernel", "key": "󰌽 Kernel", "format": "{sysname} {release}" },
+    { "type": "uptime", "key": "󰔛 Uptime" },
+    "break",
+    { "type": "cpu", "key": "󰻠 CPU", "format": "{name}" },
+    { "type": "memory", "key": "󰍛 RAM" },
+    "break",
+    { "type": "wm", "key": "󰖲 WM", "format": "{pretty-name} {version} ({protocol-name})" },
+    { "type": "terminal", "key": "󰆍 Term" },
+    "break",
+    { "type": "colors", "symbol": "circle", "paddingLeft": 2, "range": [0, 7] }
   ]
 }
