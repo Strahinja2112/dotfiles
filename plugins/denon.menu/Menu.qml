@@ -149,9 +149,6 @@ Item {
   property int contentMargin: Style.space(8)
   property int headerHeight: tide && !dmenuActive ? Style.space(56) : Math.max(Style.space(34), Style.font.title + Style.spacing.controlPaddingY * 2)
   property int contentSpacing: Style.spacing.md
-  // Glass surfaces: key-hint footer under the list (hidden for dmenu prompts).
-  readonly property bool showFooter: !root.dmenuActive
-  readonly property int footerHeight: showFooter ? Style.space(30) : 0
   property int baseRowHeight: tide ? Style.space(44) : Math.max(Style.space(40), Style.font.body + Style.spacing.rowPaddingX * 2)
   property int detailRowHeight: Math.max(Style.space(50), Style.font.body + Style.font.caption + Style.spacing.rowPaddingX * 2)
   // How much of the first hidden row stays visible at the fold — enough to
@@ -163,9 +160,7 @@ Item {
   property int layoutSerial: 0
   property int cardWidth: Math.min(root.dmenuActive ? Style.space(root.dmenuWidth) : ((root.activeMenu === "trigger.capture.screenrecord" || root.activeMenu === "style.font" || root.activeMenu === "appearance.font" || root.activeMenu === "update.kernel") ? Style.space(520) : Style.space(320)), panel.width - Style.gapsOut * 2)
   property int visibleRowsHeight: root.dmenuActive ? dmenuRowListHeight(layoutSerial, displayModel.count, filterText) : rowListHeight(layoutSerial, displayModel.count, filterText, searchDivider)
-  property int cardHeight: root.dmenuActive
-    ? Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? 0 : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
-    : Math.min(contentMargin * 2 + headerHeight + contentSpacing + visibleRowsHeight + (footerHeight > 0 ? contentSpacing + footerHeight : 0), panel.height - Style.gapsOut * 2)
+  property int cardHeight: Math.min(contentMargin * 2 + headerHeight + (mode === "input" ? 0 : contentSpacing + visibleRowsHeight), panel.height - Style.gapsOut * 2)
 
   function finishRequest(selection) {
     if (!root.requestActive || !root.doneFile) {
@@ -206,7 +201,7 @@ Item {
   // derived from the card height, which this value feeds.
   function availableRowsHeight() {
     var top = panel.cardTop >= 0 ? panel.cardTop : Style.gapsOut
-    var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - root.headerHeight - root.contentSpacing - (root.footerHeight > 0 ? root.contentSpacing + root.footerHeight : 0)
+    var available = panel.height - top - Style.gapsOut - root.contentMargin * 2 - root.headerHeight - root.contentSpacing
     // The starting menu sets the ceiling along with the offset: drilling into
     // a longer submenu scrolls behind the fold instead of growing the card.
     if (panel.maxRowsHeight >= 0) available = Math.min(available, panel.maxRowsHeight)
@@ -1774,67 +1769,6 @@ Item {
               horizontalAlignment: Text.AlignHCenter
               width: parent.width
               elide: Text.ElideRight
-            }
-          }
-        }
-
-        Item {
-          visible: root.showFooter
-          width: parent.width
-          height: root.footerHeight
-
-          Rectangle {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            height: 1
-            color: Util.alpha(root.foreground, root.tide ? 0.12 : 0.08)
-          }
-
-          Row {
-            anchors.left: parent.left
-            anchors.leftMargin: Style.space(10)
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: Style.space(2)
-            spacing: Style.space(14)
-
-            Repeater {
-              model: root.activeMenu === "root"
-                ? [["↑↓", root.tide ? "navigate" : "Navigate"], ["↵", root.tide ? "open" : "Open"], ["esc", root.tide ? "close" : "Close"]]
-                : [["↑↓", root.tide ? "navigate" : "Navigate"], ["↵", root.tide ? "open" : "Open"], ["←", root.tide ? "back" : "Back"], ["esc", root.tide ? "close" : "Close"]]
-
-              Row {
-                required property var modelData
-                spacing: Style.space(5)
-
-                Rectangle {
-                  width: keyText.implicitWidth + Style.space(10)
-                  height: keyText.implicitHeight + Style.space(2)
-                  radius: Style.space(4)
-                  anchors.verticalCenter: parent.verticalCenter
-                  color: Util.alpha(root.foreground, 0.07)
-
-                  Text {
-                    id: keyText
-                    anchors.centerIn: parent
-                    text: modelData[0]
-                    color: root.foreground
-                    opacity: 0.75
-                    font.family: root.fontFamily
-                    font.pixelSize: Style.font.caption
-                    font.weight: Font.DemiBold
-                  }
-                }
-
-                Text {
-                  anchors.verticalCenter: parent.verticalCenter
-                  text: modelData[1]
-                  color: root.foreground
-                  opacity: 0.5
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.bodySmall
-                }
-              }
             }
           }
         }
