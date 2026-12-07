@@ -447,28 +447,22 @@ Panel {
         }
 
         Row {
+          id: batteryStats
           visible: grip.hasBattery
           width: parent.width
           padding: Style.space(10)
           spacing: Style.space(20)
+          readonly property real statWidth: (width - 2 * padding - spacing) / 2
 
-          Column {
-            width: (parent.width - 2 * parent.padding - parent.spacing) / 2
-            spacing: Style.space(3)
-            BatteryStat { title: "Battery size"; value: root.batteryInfo.size || "—" }
-            BatteryStat { title: "Charge cycles"; value: root.batteryInfo.cycles || "—" }
+          BatteryStat {
+            width: batteryStats.statWidth
+            title: "Charge cycles"
+            value: root.batteryInfo.cycles || "—"
           }
-          Column {
-            width: (parent.width - 2 * parent.padding - parent.spacing) / 2
-            spacing: Style.space(3)
-            BatteryStat {
-              title: root.chargeLimit ? "Charge limit" : UPower.onBattery ? "Time left" : "Time to full"
-              value: (root.chargeLimit ? root.batteryInfo.threshold : root.batteryTime) || "—"
-            }
-            BatteryStat {
-              title: root.chargeLimit ? "Battery state" : UPower.onBattery ? "Discharging" : "Charging"
-              value: root.chargeLimit ? "Holding" : (root.batteryInfo.rate || "—")
-            }
+          BatteryStat {
+            width: batteryStats.statWidth
+            title: root.chargeLimit ? "Battery state" : UPower.onBattery ? "Discharging" : "Charging"
+            value: root.chargeLimit ? "Holding" : (root.batteryInfo.rate || "—")
           }
         }
 
