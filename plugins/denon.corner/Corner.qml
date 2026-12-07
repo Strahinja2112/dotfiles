@@ -285,28 +285,6 @@ Panel {
     PanelToolTip { visible: pointer.containsMouse && button.tip !== ""; text: button.tip; fontFamily: root.family }
   }
 
-  component BatteryStat: Item {
-    required property string title
-    required property string value
-    width: parent.width
-    height: statLabel.implicitHeight
-    Label {
-      id: statValue
-      anchors.right: parent.right
-      text: parent.value
-      font.pixelSize: Style.space(11)
-    }
-    Label {
-      id: statLabel
-      anchors.left: parent.left
-      anchors.right: statValue.left
-      anchors.rightMargin: Style.space(4)
-      text: parent.title
-      color: root.muted
-      font.pixelSize: Style.space(11)
-    }
-  }
-
   component Level: Column {
     id: level
     required property string title
@@ -445,28 +423,6 @@ Panel {
             onClicked: root.openFull("omarchy.power")
           }
         }
-
-        Row {
-          id: batteryStats
-          visible: grip.hasBattery
-          width: parent.width
-          padding: Style.space(10)
-          spacing: Style.space(20)
-          readonly property real statWidth: (width - 2 * padding - spacing) / 2
-
-          BatteryStat {
-            width: batteryStats.statWidth
-            title: "Charge cycles"
-            value: root.batteryInfo.cycles || "—"
-          }
-          BatteryStat {
-            width: batteryStats.statWidth
-            title: root.chargeLimit ? "Battery state" : UPower.onBattery ? "Discharging" : "Charging"
-            value: root.chargeLimit ? "Holding" : (root.batteryInfo.rate || "—")
-          }
-        }
-
-        Rectangle { visible: grip.hasBattery; width: parent.width; height: 1; color: root.hair }
 
         Column {
           visible: root.profiles.length > 0
