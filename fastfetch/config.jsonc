@@ -3,7 +3,7 @@
     "type": "small",
     "source": "arch",
     "color": { "1": "#89a67d", "2": "#89a67d" },
-    "padding": { "left": 1, "right": 4, "top": 0 }
+    "padding": { "left": 1, "right": 4, "top": 2 }
   },
   "display": {
     "separator": "  ",
