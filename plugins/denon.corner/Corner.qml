@@ -1,3 +1,4 @@
+import "../denon.power/Model.js" as Power
 import "../denon.bar/panels" as Motion
 import QtQuick
 import Quickshell
@@ -51,7 +52,19 @@ Panel {
   property bool nightOn: false
   property bool dndOn: false
   property bool awakeOn: false
-  property string profile: "balanced"
+  property var batteryInfo: ({})
+  property var profiles: []
+  property string profile: ""
+
+  readonly property var powerStates: ({
+    Charging: UPowerDeviceState.Charging,
+    Discharging: UPowerDeviceState.Discharging,
+    PendingCharge: UPowerDeviceState.PendingCharge,
+    FullyCharged: UPowerDeviceState.FullyCharged
+  })
+  readonly property bool chargeLimit: Power.chargeThresholdActive(battery, UPower.onBattery, powerStates)
+  readonly property string batteryMode: Power.modeLabel(battery, UPower.onBattery, powerStates)
+  readonly property string batteryTime: batteryInfo.time || timeLeft
 
   onOpenedChanged: {
     if (!opened) return
@@ -60,7 +73,46 @@ Panel {
   }
   Timer { interval: 4000; running: root.opened; repeat: true; onTriggered: root.refresh() }
 
-  function refresh() { if (!stateRead.running) stateRead.running = true }
+  function refresh() {
+    if (!stateRead.running) stateRead.running = true
+    if (grip.hasBattery && !batteryRead.running) batteryRead.running = true
+    if (!profileRead.running && !profileWrite.running) profileRead.running = true
+  }
+
+  Process {
+    id: batteryRead
+    command: ["omarchy-battery-status", "--shell"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const parsed = Power.parseKeyValue(text)
+        if (Object.keys(parsed).length) root.batteryInfo = parsed
+      }
+    }
+  }
+
+  Process {
+    id: profileRead
+    command: ["omarchy-powerprofiles-list", "--active-state"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const parsed = Power.parseProfiles(text, 0)
+        if (!parsed.profiles.length || profileWrite.running) return
+        root.profiles = parsed.profiles
+        root.profile = parsed.activeProfile
+      }
+    }
+  }
+
+  Process {
+    id: profileWrite
+    onExited: root.refresh()
+  }
+
+  function setProfile(value) {
+    if (profileWrite.running || value === profile) return
+    profileWrite.command = ["omarchy-powerprofiles-set", UPower.onBattery ? "battery" : "ac", value]
+    profileWrite.running = true
+  }
   function run(cmd) { Quickshell.execDetached(cmd); refreshSoon.restart() }
   Timer { id: refreshSoon; interval: 450; onTriggered: root.refresh() }
   function openFull(target) { root.close(); Quickshell.execDetached(["omarchy-shell", target, "open"]) }
@@ -73,7 +125,6 @@ Panel {
       "echo night=$(omarchy toggle nightlight --status 2>/dev/null | grep -o '\"enabled\":[a-z]*' | cut -d: -f2);" +
       "echo dnd=$(omarchy-shell notifications isDnd 2>/dev/null);" +
       "echo awake=$(test -e \"$HOME/.local/state/omarchy/indicators/stay-awake\" && echo on || echo off);" +
-      "echo profile=$(powerprofilesctl get 2>/dev/null);" +
       "echo bright=$(brightnessctl -m 2>/dev/null | head -1 | cut -d, -f4 | tr -d '%')"]
     stdout: StdioCollector {
       onStreamFinished: {
@@ -85,7 +136,6 @@ Panel {
           else if (k === "night") root.nightOn = v === "true"
           else if (k === "dnd") root.dndOn = v === "on"
           else if (k === "awake") root.awakeOn = v === "on"
-          else if (k === "profile" && v) root.profile = v
           else if (k === "bright" && v !== "") root.brightness = Math.max(0, Math.min(1, Number(v) / 100))
         }
       }
@@ -101,14 +151,6 @@ Panel {
   }
   function setVolume(f) { if (sink && sink.audio) { sink.audio.muted = false; sink.audio.volume = Math.max(0, Math.min(1, f)) } }
   function setMic(f) { if (source && source.audio) source.audio.volume = Math.max(0, Math.min(1, f)) }
-  function nextProfile() {
-    var order = ["power-saver", "balanced", "performance"]
-    var next = order[(order.indexOf(profile) + 1) % order.length]
-    profile = next
-    run(["powerprofilesctl", "set", next])
-  }
-  readonly property string profileLabel: profile === "power-saver" ? "Saver" : profile === "performance" ? "Performance" : "Balanced"
-
   // ---------------------------------------------------------------- rail grip
   WidgetButton {
     id: grip
@@ -243,10 +285,31 @@ Panel {
     PanelToolTip { visible: pointer.containsMouse && button.tip !== ""; text: button.tip; fontFamily: root.family }
   }
 
+  component BatteryStat: Item {
+    required property string title
+    required property string value
+    width: parent.width
+    height: statLabel.implicitHeight
+    Label {
+      id: statValue
+      anchors.right: parent.right
+      text: parent.value
+      font.pixelSize: Style.space(11)
+    }
+    Label {
+      id: statLabel
+      anchors.left: parent.left
+      anchors.right: statValue.left
+      anchors.rightMargin: Style.space(4)
+      text: parent.title
+      color: root.muted
+      font.pixelSize: Style.space(11)
+    }
+  }
+
   component Level: Column {
     id: level
     required property string title
-    required property string glyph
     required property string target
     property real value: 0
     property bool canMute: false
@@ -254,36 +317,37 @@ Panel {
     signal moved(real value)
     signal committed(real value)
     signal muteRequested()
-    spacing: 0
 
     Item {
       width: parent.width
-      height: Style.space(26)
-      ControlButton {
-        id: levelButton
-        width: Style.space(28)
-        height: parent.height
-        glyph: level.glyph
-        tip: level.canMute ? (level.muted ? "Unmute " : "Mute ") + level.title.toLowerCase() + " · right-click for settings" : "Open display settings"
-        active: level.muted
-        hasDetails: level.canMute
-        onClicked: {
-          if (level.canMute) level.muteRequested()
-          else root.openFull(level.target)
-        }
-        onDetailsRequested: root.openFull(level.target)
-      }
+      height: Style.space(24)
+
       Label {
-        anchors.left: levelButton.right
-        anchors.leftMargin: Style.space(7)
         anchors.verticalCenter: parent.verticalCenter
         text: level.title
+        color: settingsMouse.containsMouse ? root.accent : root.fg
       }
       Label {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(slider.liveValue * 100) + "%"
+        text: (level.muted ? "Muted · " : "") + Math.round(slider.liveValue * 100) + "%"
         color: root.muted
+      }
+      MouseArea {
+        id: settingsMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: level.canMute ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+        cursorShape: Qt.PointingHandCursor
+        onClicked: function(mouse) {
+          if (mouse.button === Qt.RightButton) level.muteRequested()
+          else root.openFull(level.target)
+        }
+      }
+      PanelToolTip {
+        visible: settingsMouse.containsMouse
+        text: level.canMute ? "Open audio settings · right-click to " + (level.muted ? "unmute" : "mute") : "Open display settings"
+        fontFamily: root.family
       }
     }
 
@@ -311,7 +375,7 @@ Panel {
     open: root.opened
     padding: Style.space(14)
     focusTarget: keys
-    contentWidth: fittedContentWidth(Style.space(328))
+    contentWidth: fittedContentWidth(Style.space(376))
     contentHeight: fittedContentHeight(controls.implicitHeight, screenH - 2 * (frameInset + neck))
 
     PanelKeyCatcher {
@@ -334,42 +398,109 @@ Panel {
         width: popup.body.width
         spacing: Style.space(9)
 
-        Item {
+        Rectangle {
+          id: batteryCard
+          visible: grip.hasBattery
           width: parent.width
-          height: batterySummary.implicitHeight
+          height: Style.space(132)
+          radius: Style.space(12)
+          color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.08)
 
-          Column {
-            id: batterySummary
-            anchors.left: parent.left
-            anchors.right: profileButton.left
-            anchors.rightMargin: Style.space(10)
-
-            Label {
-              width: parent.width
-              text: grip.hasBattery ? Math.round(root.batteryLevel * 100) + "%" : "Power"
-              color: grip.hasBattery && root.batteryLevel <= 0.2 && !root.charging ? Commons.Color.urgent : root.fg
-              font.pixelSize: Style.space(30)
-              font.weight: Font.Light
-              MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openFull("omarchy.power") }
-            }
-            Label {
-              visible: grip.hasBattery
-              width: parent.width
-              text: (root.battery.state === UPowerDeviceState.FullyCharged ? "Fully charged" : root.charging ? "Charging" : "On battery") +
-                (root.timeLeft ? " · " + root.timeLeft : "")
-              color: root.muted
+          Item {
+            width: batteryCard.width * root.batteryLevel
+            height: batteryCard.height
+            clip: true
+            Rectangle {
+              width: batteryCard.width
+              height: parent.height
+              radius: batteryCard.radius
+              color: root.batteryLevel <= 0.2 && UPower.onBattery
+                ? Qt.tint(root.selectedInk, Qt.rgba(Commons.Color.urgent.r, Commons.Color.urgent.g, Commons.Color.urgent.b, 0.35))
+                : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.18)
             }
           }
 
-          ControlButton {
-            id: profileButton
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            label: root.profileLabel
-            tip: "Switch power profile · right-click for power settings"
-            hasDetails: true
-            onClicked: root.nextProfile()
-            onDetailsRequested: root.openFull("omarchy.power")
+          Row {
+            x: Style.space(16)
+            y: Style.space(12)
+            spacing: Style.space(9)
+            Label { text: root.batteryMode; font.weight: Font.DemiBold }
+            Label {
+              text: !root.batteryTime || root.chargeLimit || root.batteryMode === "Fully charged" ? "" :
+                (UPower.onBattery ? root.batteryTime + " left" : "Full in " + root.batteryTime)
+            }
+          }
+          Label {
+            x: Style.space(16)
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Style.space(8)
+            text: Math.round(root.batteryLevel * 100) + "%"
+            font.pixelSize: Style.space(64)
+            font.weight: Font.ExtraLight
+            font.letterSpacing: -2
+          }
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.openFull("omarchy.power")
+          }
+        }
+
+        Row {
+          visible: grip.hasBattery
+          width: parent.width
+          padding: Style.space(10)
+          spacing: Style.space(20)
+
+          Column {
+            width: (parent.width - 2 * parent.padding - parent.spacing) / 2
+            spacing: Style.space(3)
+            BatteryStat { title: "Battery size"; value: root.batteryInfo.size || "—" }
+            BatteryStat { title: "Charge cycles"; value: root.batteryInfo.cycles || "—" }
+          }
+          Column {
+            width: (parent.width - 2 * parent.padding - parent.spacing) / 2
+            spacing: Style.space(3)
+            BatteryStat {
+              title: root.chargeLimit ? "Charge limit" : UPower.onBattery ? "Time left" : "Time to full"
+              value: (root.chargeLimit ? root.batteryInfo.threshold : root.batteryTime) || "—"
+            }
+            BatteryStat {
+              title: root.chargeLimit ? "Battery state" : UPower.onBattery ? "Discharging" : "Charging"
+              value: root.chargeLimit ? "Holding" : (root.batteryInfo.rate || "—")
+            }
+          }
+        }
+
+        Rectangle { visible: grip.hasBattery; width: parent.width; height: 1; color: root.hair }
+
+        Column {
+          visible: root.profiles.length > 0
+          width: parent.width
+          spacing: Style.space(8)
+          Label { text: "Power profile"; color: root.muted }
+          Motion.GlassTrack {
+            width: parent.width
+            foreground: root.fg
+            Row {
+              width: parent.width
+              spacing: Style.space(2)
+              Repeater {
+                model: root.profiles
+                Button {
+                  required property string modelData
+                  width: (parent.width - (root.profiles.length - 1) * parent.spacing) / root.profiles.length
+                  iconText: Power.profileIcon(modelData)
+                  text: modelData.charAt(0).toUpperCase() + modelData.slice(1)
+                  fontSize: Style.font.bodySmall
+                  fontFamily: root.family
+                  foreground: root.fg
+                  bordered: false
+                  active: root.profile === modelData
+                  onClicked: root.setProfile(modelData)
+                }
+              }
+            }
           }
         }
 
@@ -378,7 +509,6 @@ Panel {
         Level {
           width: parent.width
           title: "Brightness"
-          glyph: "󰃟"
           target: "omarchy.monitor"
           value: root.brightness
           onCommitted: function(value) { root.setBrightness(value) }
@@ -386,7 +516,6 @@ Panel {
         Level {
           width: parent.width
           title: "Volume"
-          glyph: root.volumeMuted ? "󰝟" : "󰕾"
           target: "omarchy.audio"
           value: root.volume
           muted: root.volumeMuted
@@ -397,7 +526,6 @@ Panel {
         Level {
           width: parent.width
           title: "Microphone"
-          glyph: root.micMuted ? "󰍭" : "󰍬"
           target: "omarchy.audio"
           value: root.mic
           muted: root.micMuted
