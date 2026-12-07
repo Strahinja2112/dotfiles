@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/wordmark.svg" alt="My Omarchy Dotfiles" width="700">
+<h1>Pebble · Omarchy Dotfiles</h1>
 
 <p><strong>My whole Omarchy desktop, ready to install.</strong><br>
 A frosted left sidebar, a quarter-circle control corner, a search-first menu, recessed windows and a fastfetch dashboard.</p>
@@ -36,21 +36,6 @@ A frosted left sidebar, a quarter-circle control corner, a search-first menu, re
 | ![Pebble menu with larger labels and icons](docs/pebble-menu.webp) | ![Appearance submenu with theme, background, font and window settings](docs/pebble-appearance.webp) |
 
 Open the menu with <kbd>Super</kbd> + <kbd>Space</kbd>. Type to search or use the arrow keys and <kbd>Enter</kbd> to browse. <kbd>Esc</kbd> clears the search or closes the menu when the search is empty.
-
-<table>
-<tr>
-<td width="50%"><img src="docs/fastfetch-corner.webp" alt="fastfetch dashboard and the control corner, Artzen theme"></td>
-<td width="50%"><img src="docs/usage-limits.webp" alt="Claude Code and Codex usage limits drawer, Artzen theme"></td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/theme-studio.webp" alt="Theme Studio over the Arc Blueberry theme"></td>
-<td width="50%"><img src="docs/menu-calendar.webp" alt="Calendar and the search-first menu, Arc Blueberry theme"></td>
-</tr>
-</table>
-
-The Artzen and Arc Blueberry screenshots use a customized fastfetch heading. See [Make it yours](#make-it-yours) to set your own. The usage drawer's banked-reset button is available for Codex.
-
-<img src="docs/fastfetch-claude.webp" alt="fastfetch dashboard next to Claude Code on the Artzen theme" width="880">
 
 Most of it was made by describing what I wanted to Claude Code, having it show me ten or more takes, then iterating on the one I liked.
 
@@ -109,7 +94,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 
 ## Themes
 
-The current menu screenshots use Solitude with the included forest wallpaper. The other screenshots use these themes, which ship with their own wallpapers.
+The screenshots use Solitude with the included forest wallpaper. Artzen and Arc Blueberry are also available and ship with their own wallpapers.
 
 - **Artzen** by tahfizhabib: `omarchy theme install https://github.com/tahfizhabib/omarchy-artzen-theme`
 - **Arc Blueberry** by vale-c: `omarchy theme install https://github.com/vale-c/omarchy-arc-blueberry`
