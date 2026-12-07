@@ -1,6 +1,5 @@
 import "../denon.bar/panels" as Motion
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -244,7 +243,7 @@ Panel {
     PanelToolTip { visible: pointer.containsMouse && button.tip !== ""; text: button.tip; fontFamily: root.family }
   }
 
-  component Level: ColumnLayout {
+  component Level: Column {
     id: level
     required property string title
     required property string glyph
@@ -257,11 +256,13 @@ Panel {
     signal muteRequested()
     spacing: 0
 
-    RowLayout {
-      spacing: Style.space(7)
+    Item {
+      width: parent.width
+      height: Style.space(26)
       ControlButton {
-        Layout.preferredWidth: Style.space(28)
-        Layout.preferredHeight: Style.space(26)
+        id: levelButton
+        width: Style.space(28)
+        height: parent.height
         glyph: level.glyph
         tip: level.canMute ? (level.muted ? "Unmute " : "Mute ") + level.title.toLowerCase() + " · right-click for settings" : "Open display settings"
         active: level.muted
@@ -272,19 +273,24 @@ Panel {
         }
         onDetailsRequested: root.openFull(level.target)
       }
-      Label { text: level.title; Layout.fillWidth: true }
       Label {
+        anchors.left: levelButton.right
+        anchors.leftMargin: Style.space(7)
+        anchors.verticalCenter: parent.verticalCenter
+        text: level.title
+      }
+      Label {
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
         text: Math.round(slider.liveValue * 100) + "%"
         color: root.muted
-        horizontalAlignment: Text.AlignRight
-        Layout.preferredWidth: Style.space(45)
       }
     }
 
     PanelSlider {
       id: slider
-      Layout.fillWidth: true
-      Layout.preferredHeight: Style.space(24)
+      width: parent.width
+      height: Style.space(24)
       bar: root.bar
       value: level.value
       trackColor: root.hair
@@ -323,20 +329,23 @@ Panel {
       boundsBehavior: Flickable.StopAtBounds
       clip: true
 
-      ColumnLayout {
+      Column {
         id: controls
-        width: parent.width
+        width: popup.body.width
         spacing: Style.space(9)
 
-        RowLayout {
-          spacing: Style.space(10)
+        Item {
+          width: parent.width
+          height: batterySummary.implicitHeight
 
-          ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
+          Column {
+            id: batterySummary
+            anchors.left: parent.left
+            anchors.right: profileButton.left
+            anchors.rightMargin: Style.space(10)
 
             Label {
-              Layout.fillWidth: true
+              width: parent.width
               text: grip.hasBattery ? Math.round(root.batteryLevel * 100) + "%" : "Power"
               color: grip.hasBattery && root.batteryLevel <= 0.2 && !root.charging ? Commons.Color.urgent : root.fg
               font.pixelSize: Style.space(30)
@@ -345,7 +354,7 @@ Panel {
             }
             Label {
               visible: grip.hasBattery
-              Layout.fillWidth: true
+              width: parent.width
               text: (root.battery.state === UPowerDeviceState.FullyCharged ? "Fully charged" : root.charging ? "Charging" : "On battery") +
                 (root.timeLeft ? " · " + root.timeLeft : "")
               color: root.muted
@@ -353,6 +362,9 @@ Panel {
           }
 
           ControlButton {
+            id: profileButton
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
             label: root.profileLabel
             tip: "Switch power profile · right-click for power settings"
             hasDetails: true
@@ -361,10 +373,10 @@ Panel {
           }
         }
 
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.hair }
+        Rectangle { width: parent.width; height: 1; color: root.hair }
 
         Level {
-          Layout.fillWidth: true
+          width: parent.width
           title: "Brightness"
           glyph: "󰃟"
           target: "omarchy.monitor"
@@ -372,7 +384,7 @@ Panel {
           onCommitted: function(value) { root.setBrightness(value) }
         }
         Level {
-          Layout.fillWidth: true
+          width: parent.width
           title: "Volume"
           glyph: root.volumeMuted ? "󰝟" : "󰕾"
           target: "omarchy.audio"
@@ -383,7 +395,7 @@ Panel {
           onMuteRequested: root.sink.audio.muted = !root.volumeMuted
         }
         Level {
-          Layout.fillWidth: true
+          width: parent.width
           title: "Microphone"
           glyph: root.micMuted ? "󰍭" : "󰍬"
           target: "omarchy.audio"
@@ -394,15 +406,15 @@ Panel {
           onMuteRequested: root.source.audio.muted = !root.micMuted
         }
 
-        GridLayout {
-          Layout.fillWidth: true
+        Grid {
+          id: quickToggles
+          width: parent.width
           columns: 3
-          uniformCellWidths: true
-          columnSpacing: Style.space(6)
-          rowSpacing: Style.space(6)
+          spacing: Style.space(6)
+          readonly property real buttonWidth: (width - 2 * spacing) / columns
 
           ControlButton {
-            Layout.fillWidth: true
+            width: quickToggles.buttonWidth
             label: "Wi-Fi"
             glyph: "󰖩"
             active: root.wifiOn
@@ -412,7 +424,7 @@ Panel {
             onDetailsRequested: root.openFull("omarchy.network")
           }
           ControlButton {
-            Layout.fillWidth: true
+            width: quickToggles.buttonWidth
             label: "Bluetooth"
             glyph: "󰂯"
             active: root.btOn
@@ -422,7 +434,7 @@ Panel {
             onDetailsRequested: root.openFull("omarchy.bluetooth")
           }
           ControlButton {
-            Layout.fillWidth: true
+            width: quickToggles.buttonWidth
             label: "Night light"
             glyph: "󰖔"
             active: root.nightOn
@@ -432,7 +444,7 @@ Panel {
             onDetailsRequested: root.openFull("omarchy.monitor")
           }
           ControlButton {
-            Layout.fillWidth: true
+            width: quickToggles.buttonWidth
             label: "DND"
             glyph: "󰂛"
             active: root.dndOn
@@ -442,7 +454,7 @@ Panel {
             onDetailsRequested: root.openFull("omarchy.notifications")
           }
           ControlButton {
-            Layout.fillWidth: true
+            width: quickToggles.buttonWidth
             label: "Awake"
             glyph: "󰅶"
             active: root.awakeOn
@@ -450,7 +462,7 @@ Panel {
             onClicked: { root.awakeOn = !root.awakeOn; root.run(["omarchy", "toggle", "idle", "toggle"]) }
           }
           ControlButton {
-            Layout.fillWidth: true
+            width: quickToggles.buttonWidth
             label: "Dropbox"
             glyph: "󰇣"
             onClicked: root.openFull("omarchy.dropbox")
@@ -458,7 +470,7 @@ Panel {
         }
 
         ControlButton {
-          Layout.fillWidth: true
+          width: parent.width
           label: root.activeRecorder ? "Stop recording · " + root.recordingTime + "+" : "Record screen"
           glyph: root.activeRecorder ? "󰓛" : "󰑊"
           active: root.activeRecorder !== ""
