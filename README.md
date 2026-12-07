@@ -128,10 +128,16 @@ The other Solitude backgrounds can be added to the same folder. Download the
 photos from [Eberhard Grossgasteiger](https://www.pexels.com/photo/1287075/) and
 [Arlind Photography](https://www.pexels.com/photo/30124951/).
 
-Foot uses MonoLisa at size 13, with Adwaita Mono as a fallback. Install MonoLisa
-from your [MonoLisa account](https://www.monolisa.dev/orders), and install the
-`adwaita-fonts` package if you need the fallback. To use MonoLisa across Omarchy,
-run `omarchy font set MonoLisa` after installing it.
+Foot uses MonoLisa at size 13, with Adwaita Mono as a fallback. To install the
+bundled MonoLisa fonts for your user account, run these commands from the repo:
+
+```bash
+install -Dm644 -t "$HOME/.local/share/fonts/MonoLisa" fonts/MonoLisa/*.ttf
+fc-cache -f "$HOME/.local/share/fonts/MonoLisa"
+```
+
+To use MonoLisa across Omarchy, run `omarchy font set MonoLisa` after installing
+it. The font files are covered by the [MonoLisa license](https://www.monolisa.dev/license).
 
 The dock defaults to off when the machine has no saved dock settings. The
 installer keeps any dock settings already saved on the destination machine.
