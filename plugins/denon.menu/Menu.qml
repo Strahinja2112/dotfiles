@@ -1250,7 +1250,7 @@ Item {
       }
       readonly property real topY: card.y
       readonly property real bottomY: stage.height
-      readonly property real r: Style.space(28)
+      readonly property real r: Style.space(12)
       readonly property real n: Style.space(20)
       ShapePath {
         fillColor: root.attached ? root.shellBar.shellSurface : "transparent"
@@ -1634,7 +1634,7 @@ Item {
                   text: row.label
                   color: root.tide ? (row.hasCursor ? root.tideAccent : root.foreground) : (row.hasCursor ? root.selectedText : root.foreground)
                   font.family: root.fontFamily
-                  font.pixelSize: root.tide ? Style.space(16) : Style.font.subtitle + 1
+                  font.pixelSize: root.tide ? Style.space(18) : Style.font.subtitle + 1
                   font.weight: root.tide ? (row.hasCursor ? Font.Medium : Font.Normal) : (row.hasCursor ? Font.DemiBold : Font.Medium)
                   Behavior on color { enabled: root.tide; ColorAnimation { duration: 140 } }
                   elide: Text.ElideRight
