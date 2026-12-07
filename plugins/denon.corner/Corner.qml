@@ -424,31 +424,26 @@ Panel {
           }
         }
 
-        Column {
+        Motion.GlassTrack {
           visible: root.profiles.length > 0
           width: parent.width
-          spacing: Style.space(8)
-          Label { text: "Power profile"; color: root.muted }
-          Motion.GlassTrack {
+          foreground: root.fg
+          Row {
             width: parent.width
-            foreground: root.fg
-            Row {
-              width: parent.width
-              spacing: Style.space(2)
-              Repeater {
-                model: root.profiles
-                Button {
-                  required property string modelData
-                  width: (parent.width - (root.profiles.length - 1) * parent.spacing) / root.profiles.length
-                  iconText: Power.profileIcon(modelData)
-                  text: modelData.charAt(0).toUpperCase() + modelData.slice(1)
-                  fontSize: Style.font.bodySmall
-                  fontFamily: root.family
-                  foreground: root.fg
-                  bordered: false
-                  active: root.profile === modelData
-                  onClicked: root.setProfile(modelData)
-                }
+            spacing: Style.space(2)
+            Repeater {
+              model: root.profiles
+              Button {
+                required property string modelData
+                width: (parent.width - (root.profiles.length - 1) * parent.spacing) / root.profiles.length
+                iconText: Power.profileIcon(modelData)
+                text: modelData.charAt(0).toUpperCase() + modelData.slice(1)
+                fontSize: Style.font.bodySmall
+                fontFamily: root.family
+                foreground: root.fg
+                bordered: false
+                active: root.profile === modelData
+                onClicked: root.setProfile(modelData)
               }
             }
           }
