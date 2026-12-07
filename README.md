@@ -3,7 +3,7 @@
 <h1>Pebble · Omarchy Dotfiles</h1>
 
 <p><strong>My whole Omarchy desktop, ready to install.</strong><br>
-A frosted left sidebar, a quarter-circle control corner, a search-first menu, recessed windows and a fastfetch dashboard.</p>
+A frosted left sidebar, a compact control panel, a search-first menu, recessed windows and a fastfetch dashboard.</p>
 
 <p>
 <a href="https://omarchy.org"><img alt="Omarchy 4.0.6+, 4.5 and 4.6" src="https://img.shields.io/badge/omarchy-4.0.6%2B%20%7C%204.5%20%7C%204.6-7AA2F7?style=flat-square"></a>
@@ -22,7 +22,7 @@ A frosted left sidebar, a quarter-circle control corner, a search-first menu, re
 <table align="center">
 <tr>
 <td align="center" width="33%"><h3>One surface</h3>Pebble Shell places the widgets in a frosted sidebar on the left.</td>
-<td align="center" width="33%"><h3>Everything close</h3>A quarter-circle corner for brightness, volume, mic and toggles, a search-first menu on Super + Space, and drawers for Wi-Fi, sound, power and more.</td>
+<td align="center" width="33%"><h3>Everything close</h3>A control panel for brightness, volume, mic and toggles, a search-first menu on Super + Space, and drawers for Wi-Fi, sound, power and more.</td>
 <td align="center" width="33%"><h3>Tuned look</h3>Glass and Depth sliders for blur and recessed windows, macOS-style motion, and a theme picker that re-themes everything in one click.</td>
 </tr>
 </table>
@@ -44,7 +44,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 <table>
 <tr>
 <td width="50%" valign="top"><strong>Pebble Shell.</strong><br>The bar is a frosted sidebar down the left edge. Workspaces, clock, weather and tray live in it.</td>
-<td width="50%" valign="top"><strong>Control corner.</strong><br>A quarter-circle drawer out of the rail's bottom corner: brightness, volume and mic as arcs, quick toggles, battery and power profile.</td>
+<td width="50%" valign="top"><strong>Control corner.</strong><br>A compact drawer beside the battery button with horizontal sliders, labeled toggles, battery status, the power profile, and screen recording.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><strong>Search-first menu.</strong><br>Super + Space opens “What do you need?” Type to find apps and Omarchy actions, or browse categories such as Apps, Appearance and Setup.</td>
@@ -64,7 +64,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 |---|---|
 | `denon.shell` | Pebble Shell: the frosted left sidebar. This is the bar. |
 | `denon.bar` | Shared drawer and motion code the other panels use (also works as a floating pill bar on its own). |
-| `denon.corner` | Quarter-circle drawer out of the rail's bottom corner: brightness, volume, mic, toggles, battery. |
+| `denon.corner` | Battery status, recording, audio and brightness sliders, and quick toggles beside the sidebar. |
 | `denon.menu` | Search-first desktop menu (Super + Space). |
 | `denon.studio` | One drawer for the look: Glass, Depth, Tricky Tiles and display. |
 | `denon.glass` | Opacity, blur and backdrop controls. |

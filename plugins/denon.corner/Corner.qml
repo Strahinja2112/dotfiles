@@ -1,6 +1,6 @@
 import "../denon.bar/panels" as Motion
 import QtQuick
-import QtQuick.Shapes
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -10,13 +10,6 @@ import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
 
-// Control corner (Pebble Shell, Paper "Fan" iteration). A quarter circle
-// fans out of the rail's bottom corner: brightness, volume and microphone
-// as concentric arcs you drag along, the everyday toggles on an inner arc,
-// and the battery in the corner. Push the pointer into the bottom-left
-// corner (denon.shell's hot corner) or use the grip on the rail.
-// Left click toggles; right click a toggle (or tap a label) for the full
-// panel of that tool, which stays loaded but tucked off the rail.
 Panel {
   id: root
   moduleName: "denon.corner"
@@ -28,10 +21,8 @@ Panel {
   readonly property color muted: Qt.rgba(fg.r, fg.g, fg.b, 0.6)
   readonly property color hair: Qt.rgba(fg.r, fg.g, fg.b, 0.16)
   readonly property color accent: Commons.Color.accent
-  readonly property color warm: Qt.tint(Commons.Color.accent, Qt.rgba(1, 0.75, 0.3, 0.55))
-  readonly property color knobInk: Commons.Color.popups.background
+  readonly property color selectedInk: Commons.Color.popups.background
   readonly property string family: bar ? bar.fontFamily : Style.font.family
-  readonly property real fanR: Style.space(440)
 
   // ---------------------------------------------------------------- state
   readonly property var sink: Pipewire.defaultAudioSink
@@ -42,7 +33,6 @@ Panel {
   readonly property real mic: source && source.audio ? Math.min(1, source.audio.volume) : 0
   readonly property bool micMuted: source && source.audio ? source.audio.muted : false
   property real brightness: 0.5
-  property real brightnessDraft: -1
 
   readonly property var battery: UPower.displayDevice
   readonly property real batteryLevel: {
@@ -64,7 +54,11 @@ Panel {
   property bool awakeOn: false
   property string profile: "balanced"
 
-  onOpenedChanged: if (opened) refresh()
+  onOpenedChanged: {
+    if (!opened) return
+    refresh()
+    if (!recordStatus.running) recordStatus.running = true
+  }
   Timer { interval: 4000; running: root.opened; repeat: true; onTriggered: root.refresh() }
 
   function refresh() { if (!stateRead.running) stateRead.running = true }
@@ -93,7 +87,7 @@ Panel {
           else if (k === "dnd") root.dndOn = v === "on"
           else if (k === "awake") root.awakeOn = v === "on"
           else if (k === "profile" && v) root.profile = v
-          else if (k === "bright" && v !== "" && root.brightnessDraft < 0) root.brightness = Math.max(0, Math.min(1, Number(v) / 100))
+          else if (k === "bright" && v !== "") root.brightness = Math.max(0, Math.min(1, Number(v) / 100))
         }
       }
     }
@@ -101,7 +95,7 @@ Panel {
 
   function setBrightness(f) {
     brightness = Math.max(0.01, Math.min(1, f))
-    var mon = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+    var mon = popup.popupScreen ? popup.popupScreen.name : (Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
     var cmd = ["omarchy-brightness-display", "--no-osd"]
     if (mon) cmd = cmd.concat(["--monitor", mon])
     Quickshell.execDetached(cmd.concat([Math.round(brightness * 100) + "%"]))
@@ -131,91 +125,176 @@ Panel {
     }
   }
 
-  // ---------------------------------------------------------------- the fan
-  component Ring: Shape {
-    id: ring
-    property real radius: 300
-    property real value: 0
-    property color tint: root.accent
-    property real weight: 5
-    anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
-    ShapePath {
-      strokeColor: root.hair; strokeWidth: 2; fillColor: "transparent"; capStyle: ShapePath.RoundCap
-      PathAngleArc { centerX: 0; centerY: root.fanR; radiusX: ring.radius; radiusY: ring.radius; startAngle: -90; sweepAngle: 90 }
-    }
-    ShapePath {
-      strokeColor: ring.tint; strokeWidth: ring.weight; fillColor: "transparent"; capStyle: ShapePath.RoundCap
-      PathAngleArc { centerX: 0; centerY: root.fanR; radiusX: ring.radius; radiusY: ring.radius; startAngle: -90; sweepAngle: Math.max(0.5, 90 * ring.value) }
-    }
-  }
-  component Knob: Rectangle {
-    property real radius2: 300
-    property real value: 0
-    readonly property real theta: value * Math.PI / 2
-    width: Style.space(16); height: width; radius: width / 2
-    color: root.fg
-    x: radius2 * Math.sin(theta) - width / 2
-    y: root.fanR - radius2 * Math.cos(theta) - height / 2
-  }
-  component Level: Item {
-    id: level
-    property string glyph: ""
-    property real value: 0
-    property color tint: root.fg
-    property string target: ""
-    implicitWidth: levelRow.implicitWidth
-    implicitHeight: levelRow.implicitHeight
-    Row {
-      id: levelRow
-      spacing: Style.space(6)
-      Text { anchors.verticalCenter: parent.verticalCenter; text: level.glyph; color: level.tint; font.family: Style.font.family; font.pixelSize: Style.space(14) }
-      Text {
-        anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(level.value * 100)
-        color: level.tint
-        font.family: root.family
-        font.pixelSize: Style.space(22)
-        font.weight: Font.ExtraLight
-        renderType: Text.NativeRendering
+  // Snip is optional. Omarchy provides the recording controls on stock installs.
+  property string activeRecorder: ""
+  property bool hasSnip: false
+  property double recordingSeenAt: 0
+  property int recordingSeconds: 0
+  readonly property string recordingTime: Math.floor(recordingSeconds / 60) + ":" +
+    String(recordingSeconds % 60).padStart(2, "0")
+
+  Process {
+    id: recordStatus
+    command: ["sh", "-c",
+      "if command -v snip >/dev/null; then echo snip; snip --json status; fi; " +
+      "if omarchy capture screenrecording --status >/dev/null; then echo omarchy; fi"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const lines = text.trim().split("\n")
+        root.hasSnip = lines[0] === "snip"
+        const stockActive = lines[lines.length - 1] === "omarchy"
+        let active = stockActive ? "omarchy" : ""
+        if (root.hasSnip) {
+          try {
+            const status = JSON.parse(lines.slice(1, stockActive ? -1 : undefined).join("\n")).result
+            if (status && status.recording) active = "snip"
+          } catch (error) {
+            // An unavailable Snip service can leave stdout empty.
+          }
+        }
+        const now = Date.now()
+        if (active !== root.activeRecorder) root.recordingSeenAt = now
+        root.activeRecorder = active
+        root.recordingSeconds = active ? Math.floor((now - root.recordingSeenAt) / 1000) : 0
       }
     }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: if (level.target) root.openFull(level.target) }
   }
-  component Toggle: Rectangle {
-    id: toggle
+
+  Timer {
+    interval: 1000
+    running: root.opened || root.activeRecorder !== ""
+    repeat: true
+    onTriggered: if (!recordStatus.running) recordStatus.running = true
+  }
+
+  Timer {
+    id: recordAction
+    property var command: []
+    interval: 260
+    onTriggered: Quickshell.execDetached(command)
+  }
+
+  function toggleRecording() {
+    const recorder = activeRecorder || (hasSnip ? "snip" : "omarchy")
+    recordAction.command = recorder === "snip"
+      ? (activeRecorder ? ["snip", "record", "stop"] : ["snip", "record"])
+      : (activeRecorder ? ["omarchy", "capture", "screenrecording", "--stop-recording"] : ["omarchy", "capture", "screenrecording"])
+    close()
+    recordAction.restart()
+  }
+
+  component Label: Text {
+    color: root.fg
+    font.family: root.family
+    font.pixelSize: Style.space(13)
+    elide: Text.ElideRight
+  }
+
+  component ControlButton: Rectangle {
+    id: button
+    property string label: ""
     property string glyph: ""
-    property bool on: false
+    property bool active: false
     property string tip: ""
-    property real angle: 0
-    signal flip()
-    signal more()
-    readonly property real ringR: Style.space(262)
-    width: Style.space(46); height: width; radius: width / 2
-    x: ringR * Math.sin(angle * Math.PI / 180) - width / 2
-    y: root.fanR - ringR * Math.cos(angle * Math.PI / 180) - height / 2
-    color: on ? root.accent : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, toggleMouse.containsMouse ? 0.16 : 0.10)
-    border.width: on ? 0 : 1
-    border.color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.14)
-    scale: toggleMouse.pressed ? 0.92 : 1
-    Behavior on color { ColorAnimation { duration: 160 } }
-    Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 2 } }
-    Text {
+    property bool hasDetails: false
+    signal clicked()
+    signal detailsRequested()
+
+    implicitWidth: buttonRow.implicitWidth + Style.space(18)
+    implicitHeight: Style.space(34)
+    radius: Style.space(8)
+    color: active ? root.accent : Qt.rgba(root.fg.r, root.fg.g, root.fg.b, pointer.containsMouse ? 0.17 : 0.08)
+    border.width: active ? 0 : 1
+    border.color: root.hair
+
+    Row {
+      id: buttonRow
       anchors.centerIn: parent
-      text: toggle.glyph
-      color: toggle.on ? root.knobInk : root.fg
-      font.family: Style.font.family
-      font.pixelSize: Style.space(18)
+      spacing: button.glyph && button.label ? Style.space(5) : 0
+      Label {
+        visible: button.glyph !== ""
+        anchors.verticalCenter: parent.verticalCenter
+        text: button.glyph
+        font.family: Style.font.family
+        font.pixelSize: Style.space(16)
+        color: button.active ? root.selectedInk : root.fg
+      }
+      Label {
+        visible: button.label !== ""
+        anchors.verticalCenter: parent.verticalCenter
+        text: button.label
+        font.pixelSize: Style.space(12)
+        font.weight: Font.DemiBold
+        color: button.active ? root.selectedInk : root.fg
+      }
     }
+
     MouseArea {
-      id: toggleMouse
+      id: pointer
       anchors.fill: parent
       hoverEnabled: true
-      acceptedButtons: Qt.LeftButton | Qt.RightButton
+      acceptedButtons: button.hasDetails ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
       cursorShape: Qt.PointingHandCursor
-      onClicked: function(mouse) { if (mouse.button === Qt.RightButton) toggle.more(); else toggle.flip() }
+      onClicked: function(mouse) {
+        if (mouse.button === Qt.RightButton) button.detailsRequested()
+        else button.clicked()
+      }
     }
-    PanelToolTip { visible: toggleMouse.containsMouse; text: toggle.tip; fontFamily: root.family }
+
+    PanelToolTip { visible: pointer.containsMouse && button.tip !== ""; text: button.tip; fontFamily: root.family }
+  }
+
+  component Level: ColumnLayout {
+    id: level
+    required property string title
+    required property string glyph
+    required property string target
+    property real value: 0
+    property bool canMute: false
+    property bool muted: false
+    signal moved(real value)
+    signal committed(real value)
+    signal muteRequested()
+    spacing: 0
+
+    RowLayout {
+      spacing: Style.space(7)
+      ControlButton {
+        Layout.preferredWidth: Style.space(28)
+        Layout.preferredHeight: Style.space(26)
+        glyph: level.glyph
+        tip: level.canMute ? (level.muted ? "Unmute " : "Mute ") + level.title.toLowerCase() + " · right-click for settings" : "Open display settings"
+        active: level.muted
+        hasDetails: level.canMute
+        onClicked: {
+          if (level.canMute) level.muteRequested()
+          else root.openFull(level.target)
+        }
+        onDetailsRequested: root.openFull(level.target)
+      }
+      Label { text: level.title; Layout.fillWidth: true }
+      Label {
+        text: Math.round(slider.liveValue * 100) + "%"
+        color: root.muted
+        horizontalAlignment: Text.AlignRight
+        Layout.preferredWidth: Style.space(45)
+      }
+    }
+
+    PanelSlider {
+      id: slider
+      Layout.fillWidth: true
+      Layout.preferredHeight: Style.space(24)
+      bar: root.bar
+      value: level.value
+      trackColor: root.hair
+      fillColor: level.muted ? root.muted : root.accent
+      knobColor: root.fg
+      knobSize: Style.space(12)
+      onMoved: function(value) { level.moved(value) }
+      onReleased: function(value) { level.committed(value) }
+      onRightClicked: root.openFull(level.target)
+    }
   }
 
   Motion.PopupPanel {
@@ -224,11 +303,10 @@ Panel {
     owner: root
     bar: root.bar
     open: root.opened
-    shape: "fan"
-    padding: 0
+    padding: Style.space(14)
     focusTarget: keys
-    contentWidth: root.fanR
-    contentHeight: root.fanR
+    contentWidth: fittedContentWidth(Style.space(328))
+    contentHeight: fittedContentHeight(controls.implicitHeight, screenH - 2 * (frameInset + neck))
 
     PanelKeyCatcher {
       id: keys
@@ -237,119 +315,155 @@ Panel {
       onTabRequested: function(direction) { root.switchPanel(direction) }
     }
 
-    Item {
-      id: fan
-      width: root.fanR
-      height: root.fanR
+    Flickable {
+      anchors.fill: parent
+      contentWidth: width
+      contentHeight: controls.implicitHeight
+      interactive: contentHeight > height
+      boundsBehavior: Flickable.StopAtBounds
+      clip: true
 
-      readonly property real rB: root.fanR - Style.space(40)
-      readonly property real rV: root.fanR - Style.space(90)
-      readonly property real rM: root.fanR - Style.space(140)
-      readonly property real brightnessShown: root.brightnessDraft >= 0 ? root.brightnessDraft : root.brightness
+      ColumnLayout {
+        id: controls
+        width: parent.width
+        spacing: Style.space(9)
 
-      Ring { radius: fan.rB; value: fan.brightnessShown; tint: root.warm }
-      Ring { radius: fan.rV; value: root.volume; tint: root.volumeMuted ? root.muted : root.accent }
-      Ring { radius: fan.rM; value: root.mic; tint: root.micMuted ? root.muted : root.fg; weight: 3 }
-      Knob { radius2: fan.rB; value: fan.brightnessShown }
-      Knob { radius2: fan.rV; value: root.volume }
-      Knob { radius2: fan.rM; value: root.mic; width: Style.space(12) }
+        RowLayout {
+          spacing: Style.space(10)
 
-      // Drag along an arc: pick the ring by distance from the corner, the
-      // value by the angle.
-      MouseArea {
-        id: arcs
-        anchors.fill: parent
-        property string ring: ""
-        function polar(mx, my) {
-          var dx = mx, dy = root.fanR - my
-          return { d: Math.sqrt(dx * dx + dy * dy), f: Math.max(0, Math.min(1, Math.atan2(dx, dy) / (Math.PI / 2))) }
-        }
-        function pick(d) {
-          var tol = Style.space(24)
-          if (Math.abs(d - fan.rB) < tol) return "b"
-          if (Math.abs(d - fan.rV) < tol) return "v"
-          if (Math.abs(d - fan.rM) < tol) return "m"
-          return ""
-        }
-        function apply(p) {
-          if (ring === "b") root.brightnessDraft = p.f
-          else if (ring === "v") root.setVolume(p.f)
-          else if (ring === "m") root.setMic(p.f)
-        }
-        onPressed: function(mouse) {
-          var p = polar(mouse.x, mouse.y)
-          ring = pick(p.d)
-          if (!ring) { mouse.accepted = false; return }
-          apply(p)
-        }
-        onPositionChanged: function(mouse) { if (pressed && ring) apply(polar(mouse.x, mouse.y)) }
-        onReleased: {
-          if (ring === "b" && root.brightnessDraft >= 0) { root.setBrightness(root.brightnessDraft); root.brightnessDraft = -1 }
-          ring = ""
-        }
-        onWheel: function(wheel) {
-          var p = polar(wheel.x, wheel.y), r = pick(p.d), step = wheel.angleDelta.y > 0 ? 0.05 : -0.05
-          if (r === "b") root.setBrightness(root.brightness + step)
-          else if (r === "v") root.setVolume(root.volume + step)
-          else if (r === "m") root.setMic(root.mic + step)
-        }
-      }
+          ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
 
-      Level { x: Style.space(14); y: root.fanR - fan.rB + Style.space(10); glyph: "󰃟"; value: fan.brightnessShown; tint: root.warm; target: "omarchy.monitor" }
-      Level { x: Style.space(14); y: root.fanR - fan.rV + Style.space(10); glyph: root.volumeMuted ? "󰝟" : "󰕾"; value: root.volume; tint: root.accent; target: "omarchy.audio" }
-      Level { x: Style.space(14); y: root.fanR - fan.rM + Style.space(8); glyph: root.micMuted ? "󰍭" : "󰍬"; value: root.mic; tint: root.fg; target: "omarchy.audio" }
-
-      Toggle { angle: 21; glyph: "󰖩"; on: root.wifiOn; tip: "Wi-Fi · right-click for networks"; onFlip: { root.wifiOn = !root.wifiOn; root.run(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]) } onMore: root.openFull("omarchy.network") }
-      Toggle { angle: 32; glyph: "󰂯"; on: root.btOn; tip: "Bluetooth · right-click for devices"; onFlip: { root.btOn = !root.btOn; root.run(["bluetoothctl", "power", root.btOn ? "on" : "off"]) } onMore: root.openFull("omarchy.bluetooth") }
-      Toggle { angle: 43; glyph: "󰖔"; on: root.nightOn; tip: "Night light"; onFlip: { root.nightOn = !root.nightOn; root.run(["omarchy", "toggle", "nightlight"]) } onMore: root.openFull("omarchy.monitor") }
-      Toggle { angle: 54; glyph: "󰂛"; on: root.dndOn; tip: "Do not disturb"; onFlip: { root.dndOn = !root.dndOn; root.run(["omarchy-toggle-notification-silencing"]) } onMore: root.openFull("omarchy.notifications") }
-      Toggle { angle: 65; glyph: "󰅶"; on: root.awakeOn; tip: "Keep awake"; onFlip: { root.awakeOn = !root.awakeOn; root.run(["omarchy", "toggle", "idle", "toggle"]) } onMore: {} }
-      Toggle { angle: 76; glyph: "󰇣"; on: false; tip: "Dropbox"; onFlip: root.openFull("omarchy.dropbox"); onMore: root.openFull("omarchy.dropbox") }
-
-      // The battery, in the corner.
-      Column {
-        x: Style.space(22)
-        y: root.fanR - Style.space(140)
-        spacing: Style.space(2)
-        Text {
-          text: (root.charging ? "Charging" : "On battery") + (root.timeLeft ? " · " + root.timeLeft : "")
-          color: root.muted; font.family: root.family; font.pixelSize: Style.space(12)
-        }
-        Text {
-          text: Math.round(root.batteryLevel * 100) + "<span style='font-size:" + Style.space(22) + "px'>%</span>"
-          textFormat: Text.StyledText
-          color: root.batteryLevel <= 0.2 && !root.charging ? Commons.Color.urgent : root.fg
-          font.family: root.family
-          font.pixelSize: Style.space(56)
-          font.weight: Font.ExtraLight
-          font.letterSpacing: -2
-          renderType: Text.NativeRendering
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openFull("omarchy.power") }
-        }
-        Row {
-          topPadding: Style.space(6)
-          spacing: Style.space(16)
-          Text {
-            text: root.profileLabel
-            color: root.accent; font.family: root.family; font.pixelSize: Style.space(12); font.weight: Font.DemiBold
-            MouseArea { anchors.fill: parent; anchors.margins: -Style.space(4); cursorShape: Qt.PointingHandCursor; onClicked: root.nextProfile() }
-          }
-          Item {
-            implicitWidth: recordRow.implicitWidth
-            implicitHeight: recordRow.implicitHeight
-            Row {
-              id: recordRow
-              spacing: Style.space(6)
-              Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Style.space(9); height: width; radius: width / 2; color: Commons.Color.urgent }
-              Text { text: "Record"; color: root.fg; font.family: root.family; font.pixelSize: Style.space(12) }
+            Label {
+              Layout.fillWidth: true
+              text: grip.hasBattery ? Math.round(root.batteryLevel * 100) + "%" : "Power"
+              color: grip.hasBattery && root.batteryLevel <= 0.2 && !root.charging ? Commons.Color.urgent : root.fg
+              font.pixelSize: Style.space(30)
+              font.weight: Font.Light
+              MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openFull("omarchy.power") }
             }
-            MouseArea {
-              anchors.fill: parent
-              anchors.margins: -Style.space(4)
-              cursorShape: Qt.PointingHandCursor
-              onClicked: { root.close(); Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.global(\"snip:record\")"]) }
+            Label {
+              visible: grip.hasBattery
+              Layout.fillWidth: true
+              text: (root.battery.state === UPowerDeviceState.FullyCharged ? "Fully charged" : root.charging ? "Charging" : "On battery") +
+                (root.timeLeft ? " · " + root.timeLeft : "")
+              color: root.muted
             }
           }
+
+          ControlButton {
+            label: root.profileLabel
+            tip: "Switch power profile · right-click for power settings"
+            hasDetails: true
+            onClicked: root.nextProfile()
+            onDetailsRequested: root.openFull("omarchy.power")
+          }
+        }
+
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: root.hair }
+
+        Level {
+          Layout.fillWidth: true
+          title: "Brightness"
+          glyph: "󰃟"
+          target: "omarchy.monitor"
+          value: root.brightness
+          onCommitted: function(value) { root.setBrightness(value) }
+        }
+        Level {
+          Layout.fillWidth: true
+          title: "Volume"
+          glyph: root.volumeMuted ? "󰝟" : "󰕾"
+          target: "omarchy.audio"
+          value: root.volume
+          muted: root.volumeMuted
+          canMute: !!(root.sink && root.sink.audio)
+          onMoved: function(value) { root.setVolume(value) }
+          onMuteRequested: root.sink.audio.muted = !root.volumeMuted
+        }
+        Level {
+          Layout.fillWidth: true
+          title: "Microphone"
+          glyph: root.micMuted ? "󰍭" : "󰍬"
+          target: "omarchy.audio"
+          value: root.mic
+          muted: root.micMuted
+          canMute: !!(root.source && root.source.audio)
+          onMoved: function(value) { root.setMic(value) }
+          onMuteRequested: root.source.audio.muted = !root.micMuted
+        }
+
+        GridLayout {
+          Layout.fillWidth: true
+          columns: 3
+          uniformCellWidths: true
+          columnSpacing: Style.space(6)
+          rowSpacing: Style.space(6)
+
+          ControlButton {
+            Layout.fillWidth: true
+            label: "Wi-Fi"
+            glyph: "󰖩"
+            active: root.wifiOn
+            tip: "Right-click for networks"
+            hasDetails: true
+            onClicked: { root.wifiOn = !root.wifiOn; root.run(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]) }
+            onDetailsRequested: root.openFull("omarchy.network")
+          }
+          ControlButton {
+            Layout.fillWidth: true
+            label: "Bluetooth"
+            glyph: "󰂯"
+            active: root.btOn
+            tip: "Right-click for devices"
+            hasDetails: true
+            onClicked: { root.btOn = !root.btOn; root.run(["bluetoothctl", "power", root.btOn ? "on" : "off"]) }
+            onDetailsRequested: root.openFull("omarchy.bluetooth")
+          }
+          ControlButton {
+            Layout.fillWidth: true
+            label: "Night light"
+            glyph: "󰖔"
+            active: root.nightOn
+            tip: "Right-click for display settings"
+            hasDetails: true
+            onClicked: { root.nightOn = !root.nightOn; root.run(["omarchy", "toggle", "nightlight"]) }
+            onDetailsRequested: root.openFull("omarchy.monitor")
+          }
+          ControlButton {
+            Layout.fillWidth: true
+            label: "DND"
+            glyph: "󰂛"
+            active: root.dndOn
+            tip: "Do not disturb · right-click for notifications"
+            hasDetails: true
+            onClicked: { root.dndOn = !root.dndOn; root.run(["omarchy-toggle-notification-silencing"]) }
+            onDetailsRequested: root.openFull("omarchy.notifications")
+          }
+          ControlButton {
+            Layout.fillWidth: true
+            label: "Awake"
+            glyph: "󰅶"
+            active: root.awakeOn
+            tip: "Keep awake"
+            onClicked: { root.awakeOn = !root.awakeOn; root.run(["omarchy", "toggle", "idle", "toggle"]) }
+          }
+          ControlButton {
+            Layout.fillWidth: true
+            label: "Dropbox"
+            glyph: "󰇣"
+            onClicked: root.openFull("omarchy.dropbox")
+          }
+        }
+
+        ControlButton {
+          Layout.fillWidth: true
+          label: root.activeRecorder ? "Stop recording · " + root.recordingTime + "+" : "Record screen"
+          glyph: root.activeRecorder ? "󰓛" : "󰑊"
+          active: root.activeRecorder !== ""
+          tip: root.activeRecorder ? "Time since the panel detected recording" : ""
+          onClicked: root.toggleRecording()
         }
       }
     }

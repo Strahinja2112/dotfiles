@@ -4,7 +4,7 @@
   "name": "Control corner",
   "version": "0.1.0",
   "author": "denon",
-  "description": "A quarter-circle control drawer out of the rail's bottom corner: brightness, volume, mic, toggles and battery",
+  "description": "A sidebar control panel for brightness, audio, battery, quick toggles and screen recording",
   "kinds": [
     "bar-widget"
   ],
