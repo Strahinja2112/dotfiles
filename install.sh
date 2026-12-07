@@ -177,4 +177,4 @@ EOF
 if (( ${#missing[@]} )); then
   echo "Not installed (left out of the bar): ${missing[*]}"
 fi
-echo 'To put your own name on the menu and fastfetch, see "Make it yours" in the README.'
+echo 'To put your own name in the menu, see "Make it yours" in the README.'

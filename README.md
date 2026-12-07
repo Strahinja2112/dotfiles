@@ -3,7 +3,7 @@
 <h1>Pebble · Omarchy Dotfiles</h1>
 
 <p><strong>My whole Omarchy desktop, ready to install.</strong><br>
-A frosted left sidebar, a compact control panel, a search-first menu, recessed windows and a fastfetch dashboard.</p>
+A frosted left sidebar, a compact control panel, a search-first menu, recessed windows and a minimal Fastfetch layout.</p>
 
 <p>
 <a href="https://omarchy.org"><img alt="Omarchy 4.0.6+, 4.5 and 4.6" src="https://img.shields.io/badge/omarchy-4.0.6%2B%20%7C%204.5%20%7C%204.6-7AA2F7?style=flat-square"></a>
@@ -51,7 +51,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 <td width="50%" valign="top"><strong>Studio drawer.</strong><br>Glass (opacity, blur, backdrop), Depth (recessed or raised windows, tuned for light and dark themes), Tricky Tiles motion and display in one place.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong>fastfetch dashboard.</strong><br>Hardware, live telemetry, system, desktop and network cards with your logo, laid out to fit the terminal's width.</td>
+<td width="50%" valign="top"><strong>Fastfetch.</strong><br>A small Arch Linux logo beside the OS, window manager, CPU, GPU, RAM, root disk usage, and uptime.</td>
 <td width="50%" valign="top"><strong>Usage limits.</strong><br>Claude Code and Codex weekly limits and today's tokens in the bar, read from your own signed-in CLIs.</td>
 </tr>
 </table>
@@ -89,7 +89,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 **Config**
 
 - `hypr/`: scrolling (carousel) layout, rounded corners, macOS-style animations, blur rules for the shell, keybindings, natural scrolling, four-finger Brave tab swipes.
-- `fastfetch/`: the dashboard-style fastfetch.
+- `fastfetch/`: the compact Fastfetch configuration.
 - `foot/`: terminal config.
 
 ## Themes
@@ -214,7 +214,7 @@ underline), and leaves your real shell, config and state alone.
 
 ## Make it yours
 
-**Name.** The menu's branding and the fastfetch heading read one setting. Add this to `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
+**Name.** Set the menu branding in `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
 
 ```jsonc
 {
@@ -222,7 +222,7 @@ underline), and leaves your real shell, config and state alone.
 }
 ```
 
-The default fastfetch heading is OMARCHY. The Pebble menu opens with “What do you need?” as its search prompt. Replace `~/.config/omarchy/branding/about.txt` to change the fastfetch logo.
+The Pebble menu opens with “What do you need?” as its search prompt. Edit `~/.config/fastfetch/config.jsonc` to customize the Fastfetch logo or stats.
 
 **Bar layout.** `~/.config/omarchy/shell.json` decides which widgets sit where. Remove any you don't want (for example `denon.dropbox` or `denon.agents`).
 
