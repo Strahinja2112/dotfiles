@@ -51,7 +51,7 @@ Most of it was made by describing what I wanted to Claude Code, having it show m
 <td width="50%" valign="top"><strong>Studio drawer.</strong><br>Glass (opacity, blur, backdrop), Depth (recessed or raised windows, tuned for light and dark themes), Tricky Tiles motion and display in one place.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><strong>Fastfetch.</strong><br>A classic Arch Linux ASCII logo beside the OS, window manager, CPU, GPU, RAM, root disk usage, and uptime.</td>
+<td width="50%" valign="top"><strong>Fastfetch.</strong><br>A small Arch Linux logo beside the OS, window manager, CPU, GPU, RAM, root disk usage, and uptime.</td>
 <td width="50%" valign="top"><strong>Usage limits.</strong><br>Claude Code and Codex weekly limits and today's tokens in the bar, read from your own signed-in CLIs.</td>
 </tr>
 </table>
