@@ -657,7 +657,7 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.icon
+    text: root.icon || "󰂲"
     onPressed: function(b) {
       if (b === Qt.RightButton) root.toggleBluetooth()
       else if (!Motion.PanelMotion.commitHover(root)) root.toggle()

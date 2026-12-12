@@ -1020,7 +1020,8 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.icon
+    text: !Networking.wifiEnabled ? "󰤮"
+      : root.connectedWifiNetwork ? root.wifiIconFor(root.signalStrength) : "󰤫"
 
     onPressed: function(b) {
       if (Motion.PanelMotion.commitHover(root)) return
