@@ -57,9 +57,6 @@
           "studio": true
         },
         {
-          "id": "io.github.denonmaryland.theme-studio"
-        },
-        {
           "hotkey": "Alt_R",
           "id": "io.github.denonmaryland.softly",
           "hidden": true
