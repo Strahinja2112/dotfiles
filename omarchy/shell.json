@@ -8,6 +8,9 @@
           "id": "omarchy.keyboard-layout"
         },
         {
+          "id": "denon.studio"
+        },
+        {
           "format": "ddd, MMM d  ·  h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
           "id": "denon.clock",
@@ -36,9 +39,6 @@
             "procs",
             "network"
           ]
-        },
-        {
-          "id": "denon.studio"
         },
         {
           "id": "denon.glass",
