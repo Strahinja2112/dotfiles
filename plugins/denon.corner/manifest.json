@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "Control corner",
-    "description": "Brightness, volume, mic, Wi-Fi, Bluetooth, night light, do not disturb, keep awake and battery",
+    "description": "Brightness, volume, mic, night light, do not disturb, keep awake, Dropbox and battery",
     "category": "System",
     "allowMultiple": false
   }

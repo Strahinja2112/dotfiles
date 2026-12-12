@@ -47,8 +47,6 @@ Panel {
     return (h > 0 ? h + " h " : "") + m + " m"
   }
 
-  property bool wifiOn: true
-  property bool btOn: true
   property bool nightOn: false
   property bool dndOn: false
   property bool awakeOn: false
@@ -120,8 +118,6 @@ Panel {
   Process {
     id: stateRead
     command: ["sh", "-c",
-      "echo wifi=$(nmcli radio wifi 2>/dev/null);" +
-      "echo bt=$(bluetoothctl show 2>/dev/null | sed -n 's/.*Powered: //p' | head -1);" +
       "echo night=$(omarchy toggle nightlight --status 2>/dev/null | grep -o '\"enabled\":[a-z]*' | cut -d: -f2);" +
       "echo dnd=$(omarchy-shell notifications isDnd 2>/dev/null);" +
       "echo awake=$(test -e \"$HOME/.local/state/omarchy/indicators/stay-awake\" && echo on || echo off);" +
@@ -131,9 +127,7 @@ Panel {
         var lines = String(text).split("\n")
         for (var i = 0; i < lines.length; i++) {
           var kv = lines[i].split("="), k = kv[0], v = (kv[1] || "").trim()
-          if (k === "wifi") root.wifiOn = v === "enabled"
-          else if (k === "bt") root.btOn = v === "yes"
-          else if (k === "night") root.nightOn = v === "true"
+          if (k === "night") root.nightOn = v === "true"
           else if (k === "dnd") root.dndOn = v === "on"
           else if (k === "awake") root.awakeOn = v === "on"
           else if (k === "bright" && v !== "") root.brightness = Math.max(0, Math.min(1, Number(v) / 100))
@@ -482,30 +476,9 @@ Panel {
         Grid {
           id: quickToggles
           width: parent.width
-          columns: 3
+          columns: 2
           spacing: Style.space(6)
-          readonly property real buttonWidth: (width - 2 * spacing) / columns
-
-          ControlButton {
-            width: quickToggles.buttonWidth
-            label: "Wi-Fi"
-            glyph: "󰖩"
-            active: root.wifiOn
-            tip: "Right-click for networks"
-            hasDetails: true
-            onClicked: { root.wifiOn = !root.wifiOn; root.run(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]) }
-            onDetailsRequested: root.openFull("omarchy.network")
-          }
-          ControlButton {
-            width: quickToggles.buttonWidth
-            label: "Bluetooth"
-            glyph: "󰂯"
-            active: root.btOn
-            tip: "Right-click for devices"
-            hasDetails: true
-            onClicked: { root.btOn = !root.btOn; root.run(["bluetoothctl", "power", root.btOn ? "on" : "off"]) }
-            onDetailsRequested: root.openFull("omarchy.bluetooth")
-          }
+          readonly property real buttonWidth: (width - (columns - 1) * spacing) / columns
           ControlButton {
             width: quickToggles.buttonWidth
             label: "Night light"
